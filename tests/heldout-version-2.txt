@@ -1,0 +1,37 @@
+Hand-written cases: 39 of 39 right
+OFFER पहले 7 दिन ₹1, फिर ₹299 हर महीने। 
+   got {"price":1,"everyDays":30,"trialPrice":null,"trialDays":null} 
+   want {"price":299,"everyDays":30,"trialPrice":1,"trialDays":7}
+Offers read fully right: 9 of 10
+Held-out year: 500 people, 31781 payments
+Alert after payment      traps stopped or asked 0/1281 (0.0%, blocked 0) | genuine bills blocked 0/18488, asked 0 (0.0%) | genuine subs blocked 0, asked 0/12012 
+Block all AutoPay        traps stopped or asked 1281/1281 (100.0%, blocked 1281) | genuine bills blocked 18488/18488, asked 0 (0.0%) | genuine subs blocked 12012, asked 0/12012 
+Block any rise over 20%  traps stopped or asked 362/1281 (28.3%, blocked 362) | genuine bills blocked 1657/18488, asked 0 (0.0%) | genuine subs blocked 103, asked 0/12012 
+Pehra                    traps stopped or asked 1131/1281 (88.3%, blocked 541) | genuine bills blocked 0/18488, asked 1606 (8.7%) | genuine subs blocked 0, asked 642/12012 
+   missed: {"forgotten monthly subscription":42,"same service billed twice under two names (no rule)":52,"one or two rupees added (no rule)":38,"wrong bill from a genuine biller":18}
+If nobody ever replies: traps stopped 1077/1281; genuine bills left waiting for a PIN 1092; genuine bills held by Pehra 0
+Questions per person per year: 5.7
+[blocked, asked, allowed] {
+  'card used by another shop': [ 45, 0, 0 ],
+  'night retry loop': [ 0, 113, 0 ],
+  'forgotten monthly subscription': [ 0, 95, 42 ],
+  'no notice': [ 55, 0, 0 ],
+  'charged after cancelling': [ 50, 0, 0 ],
+  'small price rise': [ 0, 48, 0 ],
+  'rapid retries': [ 58, 0, 0 ],
+  'same service billed twice under two names (no rule)': [ 0, 0, 52 ],
+  'loan company raises the EMI': [ 0, 39, 0 ],
+  'charged sooner than agreed': [ 52, 0, 0 ],
+  'poses as a utility': [ 30, 16, 0 ],
+  'retry right after salary': [ 0, 89, 0 ],
+  'wrong bill from a genuine biller': [ 0, 15, 18 ],
+  'amount differs from notice': [ 44, 0, 0 ],
+  'one or two rupees added (no rule)': [ 0, 20, 38 ],
+  'trial jumps above agreed price': [ 48, 6, 0 ],
+  'silent price rise': [ 60, 43, 0 ],
+  'charged twice': [ 47, 0, 0 ],
+  'forgotten yearly renewal': [ 0, 52, 0 ],
+  'trial ends quietly': [ 0, 54, 0 ],
+  'too many retries': [ 52, 0, 0 ]
+}
+Speed: 1.08 microseconds a decision, one core, engine only

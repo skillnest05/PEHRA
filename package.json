@@ -1,0 +1,12 @@
+{
+  "name": "pehra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A guard that checks every AutoPay before the money leaves. Simulated payments only.",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/bank.test.js && node tests/engine.test.js",
+    "build": "node build.js"
+  }
+}

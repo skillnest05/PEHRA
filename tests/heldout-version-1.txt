@@ -1,0 +1,32 @@
+Hand-written cases: 24 of 24 right
+Held-out year: 500 people, 32035 payments
+Alert after payment      traps stopped or asked 0/1285 (0.0%, blocked 0) | genuine bills blocked 0/18774, asked 0 (0.0%) | genuine subs blocked 0, asked 0/11976 
+Block all AutoPay        traps stopped or asked 1285/1285 (100.0%, blocked 1285) | genuine bills blocked 18774/18774, asked 0 (0.0%) | genuine subs blocked 11976, asked 0/11976 
+Block any rise over 20%  traps stopped or asked 575/1285 (44.7%, blocked 575) | genuine bills blocked 1694/18774, asked 0 (0.0%) | genuine subs blocked 105, asked 0/11976 
+Pehra                    traps stopped or asked 1262/1285 (98.2%, blocked 831) | genuine bills blocked 0/18774, asked 575 (3.1%) | genuine subs blocked 0, asked 105/11976 
+   missed: {"wrong bill from a genuine biller":23}
+Speed: 0.77 microseconds a decision, one core, engine only
+{
+  'charged sooner than agreed': { n: 103, BLOCK: 103, ASK: 0, ALLOW: 0 },
+  'amount differs from notice': { n: 87, BLOCK: 87, ASK: 0, ALLOW: 0 },
+  'poses as a utility': { n: 99, BLOCK: 61, ASK: 38, ALLOW: 0 },
+  'trial ends quietly': { n: 82, BLOCK: 0, ASK: 82, ALLOW: 0 },
+  'charged twice': { n: 91, BLOCK: 91, ASK: 0, ALLOW: 0 },
+  'forgotten yearly renewal': { n: 91, BLOCK: 0, ASK: 91, ALLOW: 0 },
+  'silent price rise': { n: 191, BLOCK: 93, ASK: 98, ALLOW: 0 },
+  'small price rise': { n: 95, BLOCK: 0, ASK: 95, ALLOW: 0 },
+  'trial jumps above agreed price': { n: 77, BLOCK: 77, ASK: 0, ALLOW: 0 },
+  'rapid retries': { n: 74, BLOCK: 74, ASK: 0, ALLOW: 0 },
+  'no notice': { n: 72, BLOCK: 72, ASK: 0, ALLOW: 0 },
+  'too many retries': { n: 93, BLOCK: 93, ASK: 0, ALLOW: 0 },
+  'wrong bill from a genuine biller': { n: 50, BLOCK: 0, ASK: 27, ALLOW: 23 },
+  'charged after cancelling': { n: 80, BLOCK: 80, ASK: 0, ALLOW: 0 }
+}
+{
+  traps: 1285,
+  silentPay: 50,
+  stoppedIfNobodyReplies: 1235,
+  risk: 902230,
+  lost: 245236,
+  asksPerPersonPerYear: 2.222
+}

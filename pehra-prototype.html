@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101B3B">
+<title>Pehra</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500..800&family=Hanken+Grotesk:wght@400..700&family=Mukta:wght@700&display=swap">
+<style>
+:root{--ink:#101B3B;--blue:#2B4BE0;--amber:#FFC24A;--paper:#F1F3FA;--white:#fff;--mute:#535D79;--line:#DCE1F0;--ok:#14683F;--okb:#DDF1E6;--ask:#744400;--askb:#FFE7B8;--stop:#A31B14;--stopb:#FBDEDB;--calmb:#E4E9FA;--head:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:#DDE3F5;color:var(--ink);font:16px/1.45 "Hanken Grotesk","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,p,dl,dd,ol,ul,blockquote{margin:0;padding:0}ol,ul{list-style:none}h1,h2,.money,.time{font-family:var(--head);line-height:1.12}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;text-align:left}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.icon{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Stage */
+#stage{min-height:100%;display:grid;grid-template-columns:400px minmax(0,560px);gap:48px;justify-content:center;align-items:center;padding:24px}
+#switch{display:none}
+.only #stage{grid-template-columns:minmax(0,1fr);justify-items:center}.only[data-show=phone] #desk,.only[data-show=desk] #phone{display:none}.only #desk{width:min(100%,680px)}
+
+/* Phone */
+.phone{position:relative;width:400px;height:min(840px,calc(100vh - 48px));background:var(--ink);border:10px solid var(--ink);border-radius:46px;overflow:hidden;display:flex;flex-direction:column;--sky:var(--blue)}
+.phone.night{--sky:#101B3B}
+.status{display:flex;justify-content:space-between;padding:12px 26px 6px;background:var(--sky);color:#fff;font-size:14px;font-weight:600;transition:background-color .5s}
+.offline{background:var(--askb);color:var(--ask);padding:6px 24px;font-size:14px;font-weight:600}
+.scroll{flex:1;background:var(--paper);overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:flex;flex-direction:column}.page{padding-bottom:20px}
+.top{background:var(--sky);color:#fff;padding:14px 24px 26px;transition:background-color .5s}.top>p:first-child{opacity:.9}.money{font-weight:750;font-size:42px;letter-spacing:-.01em}
+.watch{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:15px}.watch b{color:var(--amber);font-weight:650}
+.plain{padding:18px 24px 4px}.plain h1{font-size:30px}
+.page section,.inner{padding:20px 24px 0}.inner{padding:0}h2{font-size:18px;font-weight:700;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border-top:1px solid var(--line)}h2+.row{border-top:0}.row time{width:38px;text-align:center;font-size:13px;color:var(--mute);line-height:1.15}.row time b{display:block;font:700 21px/1 var(--head);color:var(--ink)}
+.grow{flex:1;min-width:0}.grow b{display:block;font-weight:650;overflow-wrap:anywhere}.row small,.ask1 small{display:block;color:var(--mute);font-size:14px;line-height:1.35}.sum{font-weight:650;text-align:right;white-space:nowrap}.sum small{font-weight:400}.struck{text-decoration:line-through;color:var(--mute)}
+.row .tone-ok{color:var(--ok)}.row .tone-ask{color:var(--ask);font-weight:600}.row .tone-stop{color:var(--stop)}
+.face{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:700 18px/1 var(--head);flex:none;background:#D8DFFB;color:#1D36AE}.f1{background:#DDF1E6;color:#14683F}.f2{background:#FFE7B8;color:#744400}.f3{background:#E9DDF7;color:#5A2C8F}.f4{background:#D5EDF2;color:#0E5566}
+.empty{color:var(--mute);padding:14px 0}.hint{color:var(--mute);font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--white);border-top:1px solid var(--line);padding:6px 10px max(12px,env(safe-area-inset-bottom))}.tabs button{display:grid;justify-items:center;gap:2px;padding:7px 0;font-size:13px;font-weight:600;color:var(--mute);border-radius:12px}.tabs [aria-current=page]{color:var(--blue)}
+
+/* Alerts */
+.alert{border-radius:18px;padding:16px;display:grid;gap:14px;margin-top:10px;width:100%}h2+.alert{margin-top:0}.alert strong,.alertTop strong{display:block;font:700 19px/1.2 var(--head)}.alertTop{display:grid;gap:4px;width:100%;padding:0}
+.alert.line{display:grid;gap:3px;font-size:15px}.page>.alert{margin:16px 24px 0;width:calc(100% - 48px)}.alert.line strong{font-size:17px}
+.ask{background:var(--askb);color:var(--ask)}.stop{background:var(--stopb);color:var(--stop)}.ok{background:var(--okb);color:var(--ok)}.calm{background:var(--calmb);color:var(--ink)}
+.scale{display:grid;gap:8px;color:var(--ink)}.bar{display:grid;grid-template-columns:1fr auto;font-size:14px;gap:3px 8px}.bar i{grid-column:1/-1;order:1;height:14px;border-radius:4px;background:#8E9AC4}.bar.now i{background:#C7281F;transform-origin:left;animation:grow .6s cubic-bezier(.2,.8,.2,1)}.alert.ask .bar.now i,[data-tone=ask] .bar.now i{background:#B86E00}@keyframes grow{from{transform:scaleX(.1)}}
+.tries{display:grid;color:var(--ink);font-size:15px}.tries li{display:grid;grid-template-columns:96px 1fr;gap:18px;padding:5px 0;position:relative}.tries li::after{content:"";position:absolute;left:101px;top:12px;width:9px;height:9px;border-radius:50%;background:#8E9AC4}.tries li:not(:last-child)::before{content:"";position:absolute;left:105px;top:16px;height:100%;width:1.5px;background:#B3BCDD}.tries li span{padding-left:4px}.tries .money{font:inherit}.tries .money::after{background:var(--ok)}.tries .hot{font-weight:700}.tries .hot::after{background:#C7281F;box-shadow:0 0 0 4px #c7281f33}.tries time{text-align:right}
+.pair{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font-size:15px}.pair dt{opacity:.8}.pair dd{text-align:right;font-weight:650}
+
+/* Buttons and fields */
+.btn{border:1.5px solid var(--ink);border-radius:14px;padding:13px 16px;font-weight:650;text-align:center;color:var(--ink);background:var(--white);width:100%}.btn:hover:not(:disabled){background:#F4F6FD}.btn.main{background:var(--ink);color:#fff}.btn.main:hover:not(:disabled){background:#1D2B59}.btn.danger{border-color:var(--stop);color:var(--stop)}.btn.text{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:3px;padding:8px}
+.stack{display:grid;gap:12px}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label{display:grid;gap:5px;font-size:15px;font-weight:600}input,select,textarea{width:100%;border:1.5px solid #8A94B4;border-radius:12px;padding:11px 12px;background:var(--white);font-weight:400;font-size:16px}textarea{resize:vertical;line-height:1.45}.tick{display:flex;align-items:center;gap:10px;font-weight:500}.tick input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{border:1.5px solid #A8B1CD;border-radius:99px;padding:6px 14px;font-size:15px;font-weight:600;background:var(--white)}.chips [aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.plain .chips{margin-top:12px}
+.pick{border:1.5px solid #A8B1CD;border-radius:14px;padding:12px;background:var(--white)}.pick b,.pick small{display:block}.pick small{color:var(--mute);line-height:1.3}.pick[aria-pressed=true]{border-color:var(--blue);background:#E9EDFF;box-shadow:inset 0 0 0 1px var(--blue)}
+
+/* Sheets */
+.sheet{padding:10px 24px 28px;display:grid;gap:16px;align-content:start}.sheetTop{display:flex;align-items:center;gap:12px;margin-left:-8px}.sheetTop h1{font-size:23px}.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}.round:hover{background:#E1E6F5}
+.hero{border-radius:22px;padding:18px 20px}.hero p{font-weight:600}.hero .money{font-size:46px;font-weight:750}.why p{font-size:15px;color:var(--mute)}.why .first{font-size:19px;line-height:1.35;font-weight:650;color:var(--ink)}
+details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:650}.checks li{display:grid;grid-template-columns:24px 104px 1fr;gap:10px;padding:8px 0;font-size:14.5px;line-height:1.35}.checks li:first-child{margin-top:8px}.checks i{font-style:normal;font-weight:800;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px}.checks .ok,.checks .ask,.checks .block{background:none;color:inherit}.checks .ok i{background:var(--okb);color:var(--ok)}.checks .ask i{background:var(--askb);color:var(--ask)}.checks .block i{background:var(--stopb);color:var(--stop)}
+.steps li{display:grid;grid-template-columns:104px 1fr;gap:10px;font-size:14.5px;padding:6px 0}.steps li:first-child{margin-top:8px}.steps time{color:var(--mute)}.row.link{border-bottom:1px solid var(--line)}
+blockquote{border-radius:4px 18px 18px 18px;background:var(--white);padding:14px 16px;font-size:15px}blockquote footer{color:var(--mute);font-size:14px;margin-top:6px}
+.offer{background:var(--white);border-radius:16px;padding:14px 16px;display:grid;gap:4px;font-size:15px}.offer b{font-size:17px}.offer:hover{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.bars{display:flex;align-items:flex-end;gap:8px}.bars div{flex:1;max-width:64px;text-align:center;font-size:12.5px;min-width:0}.bars i{display:block;background:#8E9AC4;border-radius:5px 5px 2px 2px;margin:4px 0}.bars div:last-child i{background:var(--blue)}
+.card{background:var(--ink);color:#fff;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:4px;aspect-ratio:1.7;font-size:15px}.card.off{opacity:.5}.card .num{font:650 21px/1.6 var(--head);letter-spacing:.04em;white-space:pre}.card span:first-child{color:var(--amber);font-weight:700;margin-bottom:auto}
+.ask1{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}.ask1 .two{grid-column:1/-1}.ask1 .btn{padding:10px}
+
+/* PIN, first screen, messages */
+.pin{position:absolute;inset:0;background:var(--ink);color:#fff;padding:40px 28px 24px;display:grid;justify-items:center;grid-template-rows:44px 1fr auto auto auto auto;align-items:end;gap:14px;outline:0;z-index:2}.pin .round{justify-self:start;margin-left:-10px}.pin .round:hover,.keys button:hover{background:#26356A}.pin h1{font-size:24px;text-align:center}.pin :focus-visible{outline-color:var(--amber)}.dots{display:flex;gap:18px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}.dots .on{background:var(--amber);border-color:var(--amber)}.wrong{min-height:24px;color:#FFB9B3;font-weight:600;text-align:center}.keys{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.keys button{height:64px;border-radius:18px;display:grid;place-items:center;font:600 27px var(--head)}
+.welcome{flex:1;background:var(--sky);color:#fff;padding:24px 28px 28px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}.welcome>div{display:grid;gap:14px}.mark{font:700 92px/1.2 Mukta,"Nirmala UI",sans-serif;color:var(--amber)}.welcome h1{font-size:29px}.welcome .btn{background:var(--amber);border-color:var(--amber);color:var(--ink)}.welcome .btn:hover{background:#FFD070}.welcome input{color:var(--ink);border-color:#fff}.welcome :focus-visible{outline-color:var(--amber)}
+.toastBox{position:absolute;top:44px;left:12px;right:12px;z-index:3}.toast{display:grid;gap:1px;width:100%;background:var(--white);border-radius:18px;padding:13px 16px;box-shadow:0 10px 30px #101b3b40;animation:drop .35s cubic-bezier(.2,.9,.3,1.1)}.toast b{font-weight:700}.toast span{font-size:14.5px}.toast.ask{background:var(--askb)}.toast.stop{background:var(--stopb)}@keyframes drop{from{transform:translateY(-120%)}}
+
+/* Desk */
+#desk{display:flex;flex-direction:column;height:min(840px,calc(100vh - 48px));min-width:0}.clock{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;align-items:center}.time{font-size:46px;font-weight:750}.go{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.go .btn{width:auto;padding:10px 16px}.btn.amber{background:var(--amber);border-color:var(--amber)}.btn.amber:hover:not(:disabled){background:#FFB52B}.btn.ghost{background:none;border-color:#8A94B4}.nextUp{grid-column:1/-1;color:#444E6B}
+.deskTabs{display:flex;gap:24px;margin:22px 0 0;border-bottom:1.5px solid #A8B1CD}.deskTabs button{padding:10px 0;font-weight:650;color:#444E6B;border-bottom:3px solid transparent;margin-bottom:-1.5px}.deskTabs [aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.deskBody{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#A8B1CD transparent;padding:20px 4px;display:grid;gap:16px;align-content:start;grid-auto-rows:max-content}#desk .hint{color:#444E6B}.amount{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:end}.amount .chips{padding-bottom:6px}
+.answer{border-radius:18px;padding:16px 18px;display:grid;gap:2px}.answer strong{font:700 25px/1.2 var(--head)}.answer code,pre{font:14px/1.5 ui-monospace,Consolas,monospace}.answer code{margin-top:6px}
+.latest{margin-top:8px}.latest h2{margin-bottom:4px}.calls details{border-color:#B9C2DE;padding:11px 0}.calls summary{display:flex;gap:14px;align-items:center;font-weight:400}.calls summary b{flex:1;font-weight:650}.tag{border-radius:7px;padding:2px 9px;font-size:14px;font-weight:650}pre{background:var(--ink);color:#E6EBFF;border-radius:12px;padding:12px 14px;margin:10px 0 0;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:500px}th{text-align:left;font-size:14px;font-weight:600;color:#444E6B;vertical-align:bottom;padding:8px 12px 8px 0;border-bottom:1.5px solid var(--ink)}td{padding:11px 12px 11px 0;border-bottom:1px solid #B9C2DE;font-weight:600}.us td{background:var(--ink);color:#fff}td:first-child,th:first-child{padding-left:12px}.meter{height:8px;background:#C6CEE8;border-radius:3px;margin-top:4px}.meter i{display:block;height:100%;border-radius:3px;background:#5E6B97}.us .meter{background:#35447A}.us .meter i{background:var(--amber)}
+#desk footer{display:flex;justify-content:space-between;gap:16px;padding-top:12px;border-top:1px solid #B9C2DE;font-size:14px;color:#444E6B}#desk footer button{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+
+@media(max-width:900px){
+  body{background:var(--paper)}#stage,.only #stage{display:block;padding:0;height:100%}
+  body:not(.only) #switch{display:grid;grid-template-columns:1fr 1fr;background:var(--ink);height:44px}#switch button{color:#C3CBE6;text-align:center;font-weight:650}#switch [aria-pressed=true]{color:var(--ink);background:var(--amber)}#switch :focus-visible{outline-offset:-4px}
+  body{display:flex;flex-direction:column}#stage{flex:1;min-height:0}[data-show=phone] #desk,[data-show=desk] #phone{display:none}
+  .phone{width:100%;height:100%;border:0;border-radius:0}#desk,.only #desk{height:100%;width:100%;padding:18px 20px}.clock{grid-template-columns:1fr}.go{justify-content:flex-start}.deskTabs{gap:16px}.go .btn{padding:9px 13px}#desk footer{font-size:13px}.amount{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>window.PEHRA_ONE_FILE = true;</script>
+</head>
+<body>
+<nav id="switch" aria-label="Screens"><button type="button" data-to="phone" aria-pressed="true">Phone</button><button type="button" data-to="desk" aria-pressed="false">Merchant desk</button></nav>
+<div id="stage"><main id="phone" class="phone"></main><section id="desk" aria-label="Merchant and bank desk"></section></div>
+<script>
+// Pehra's decision engine. Takes one automatic payment and the memory of its mandate, and answers
+// ALLOW, ASK or BLOCK, with the reason for every check. Plain rules, so each answer can be explained.
+//
+// It looks twice:  'notice'  at the 24-hour notice, while there is still time to ask the person
+//                  'charge'  when the money is about to leave
+// Essential bills are never blocked for looking odd. They are asked about, and paid if nobody replies.
+(function (root) {
+  const RULES = {
+    essentialCodes: { 4900: 'electricity, gas or water', 4814: 'phone or broadband', 6012: 'loan', 6211: 'investment', 6300: 'insurance' },
+    noticeHours: 24,          // RBI e-mandate framework 2026, clause 6
+    pinAbove: 15000,          // clause 8(a): above this, a PIN is needed
+    pinAboveHigh: 100000,     // clause 8(b): insurance and mutual funds
+    maxAttempts: 4,           // UPI AutoPay: one try and three retries
+    retryGapHours: 12,        // our setting
+    priceSlack: 1.01,         // our setting: 1% for rounding
+    priceBlock: 2,            // our setting: more than double the agreed price
+    billSpike: 1.5,           // our setting: times the highest bill in the past year
+    tooSoon: 0.8,             // our setting: share of the agreed gap between charges
+    night: [0, 5],            // our setting: a RETRY between midnight and 5 am is asked about
+    salaryHours: 24,          // our setting: a RETRY this soon after salary is asked about
+    staleDays: 90,            // our setting: ask "still using this?" after this long without a yes
+  };
+  const clock = t => { const h = Math.floor(((t % 24) + 24) % 24); return (h % 12 || 12) + (h < 12 ? ' am' : ' pm'); };
+  const rs = n => '₹' + Number(n).toLocaleString('en-IN');
+
+  function decide(m, q, stage) {
+    stage = stage || 'charge';
+    const checks = [], R = RULES;
+    const known = R.essentialCodes[m.mcc], essential = Boolean(known && m.verified);
+    // level: 'ok', 'ask' or 'block'. For essential bills an odd-looking payment is asked about, not blocked.
+    const add = (name, level, why, always) => checks.push({ name, level: level === 'block' && essential && !always ? 'ask' : level, why });
+    const approved = q.approvedAmount !== undefined && q.amount <= q.approvedAmount;
+    const past = m.history, last = past.length ? past[past.length - 1] : null;
+    // The agreed price: saved at sign-up. If the offer never gave one, the last full payment is the only guide.
+    const full = m.trial ? past.filter(h => h.t > m.trial.ends) : past;
+    const agreed = m.price !== null && m.price !== undefined ? m.price : full.length ? full[full.length - 1].amount : null;
+    const word = m.price === agreed ? 'you agreed to' : 'you paid last time';
+
+    // 1. Permission
+    if (m.status !== 'live') add('Permission', 'block', 'You ' + (m.status === 'paused' ? 'paused' : 'cancelled') + ' this AutoPay', true);
+    else if (q.amount > m.cap) add('Permission', 'block', rs(q.amount) + ' is above your limit of ' + rs(m.cap), true);
+    else add('Permission', 'ok', 'Active, and within your limit of ' + rs(m.cap));
+
+    // 1b. Card: works for one merchant and one amount
+    if (m.rail === 'card') {
+      if (q.merchantId !== m.card.merchantId) add('Card lock', 'block', 'This card works only for ' + m.merchant + '. Another shop tried it', true);
+      else if (stage === 'charge' && agreed !== null && q.amount > Math.max(agreed, approved ? q.approvedAmount : 0) * R.priceSlack) add('Card lock', 'block', 'This card is set to ' + rs(agreed) + ', not ' + rs(q.amount));
+      else add('Card lock', 'ok', 'Right shop' + (agreed !== null ? ', card set to ' + rs(Math.max(agreed, approved ? q.approvedAmount : 0)) : ''));
+    }
+
+    // 2. Notice (only once the charge arrives)
+    if (stage === 'charge') {
+      const hours = q.notice ? q.t - q.notice.t : 0;
+      if (!q.notice) add('24-hour notice', 'block', 'No notice was sent before this charge');
+      else if (hours < R.noticeHours) add('24-hour notice', 'block', 'Notice came only ' + Math.floor(hours) + ' hours before');
+      else if (q.amount > q.notice.amount) add('24-hour notice', 'block', 'Notice said ' + rs(q.notice.amount) + ', but the charge is ' + rs(q.amount));
+      else add('24-hour notice', 'ok', 'Sent in time, with the same amount');
+    }
+
+    // 3. Price against what was agreed
+    const trialJustEnded = m.trial && q.t >= m.trial.ends && !past.some(h => h.t > m.trial.ends);
+    if (approved) add('Price', 'ok', 'You approved ' + rs(q.approvedAmount));
+    else if (trialJustEnded && agreed === null) add('Price', 'ask', 'Trial ended. The offer never said it would cost ' + rs(q.amount));
+    else if (trialJustEnded && q.amount > agreed * R.priceSlack) add('Price', 'block', 'Trial ended. You agreed to ' + rs(agreed) + ', but it wants ' + rs(q.amount));
+    else if (trialJustEnded) add('Price', 'ask', 'Trial ended. First full charge of ' + rs(q.amount));
+    else if (m.kind === 'variable') {
+      const top = past.length ? Math.max(...past.slice(-12).map(h => h.amount)) : null;
+      if (top === null) add('Price', 'ask', 'No earlier bills to compare with');
+      else if (q.amount > top * R.billSpike) add('Price', 'ask', rs(q.amount) + ' is far above your highest recent bill, ' + rs(top));
+      else add('Price', 'ok', 'Within your usual range, up to ' + rs(Math.round(top * R.billSpike)));
+    } else if (agreed === null) add('Price', 'ask', 'No agreed price and no earlier payment to compare with');
+    else if (q.amount > agreed * R.priceBlock) add('Price', 'block', 'More than double the ' + rs(agreed) + ' ' + word);
+    else if (q.amount > agreed * R.priceSlack) add('Price', 'ask', 'Up from ' + rs(agreed) + ' to ' + rs(q.amount));
+    else add('Price', 'ok', 'Matches the ' + rs(agreed) + ' ' + word);
+
+    // 4. Timing
+    const gapDays = last ? (q.t - last.t) / 24 : null;
+    if (!trialJustEnded && gapDays !== null && gapDays < m.everyDays * R.tooSoon) add('Timing', 'block', 'Last paid ' + Math.floor(gapDays) + ' days ago. The next charge is due after ' + m.everyDays + ' days');
+    else if (!approved && !essential && m.everyDays >= 180) add('Timing', 'ask', 'Yearly renewal. Do you still want it?');
+    else add('Timing', 'ok', 'Due now');
+
+    // 5. Retries (only once the charge arrives)
+    if (stage === 'charge') {
+      const gap = q.lastFailT === null || q.lastFailT === undefined ? null : q.t - q.lastFailT;
+      if (q.attempt > R.maxAttempts) add('Retries', 'block', 'Attempt ' + q.attempt + '. UPI AutoPay allows ' + R.maxAttempts);
+      else if (q.attempt > 1 && gap !== null && gap < R.retryGapHours) add('Retries', 'block', 'Tried again ' + (gap < 1 ? Math.round(gap * 60) + ' minutes' : Math.round(gap) + ' hours') + ' after failing');
+      // A slow loop: at night, straight after salary, or a third try. For an essential bill a later retry is a help, not a trap.
+      else if (q.attempt > 1 && !essential && !approved && q.salaryT !== null && q.salaryT !== undefined && q.t - q.salaryT < R.salaryHours) add('Retries', 'ask', 'Try ' + q.attempt + ' came at ' + clock(q.t) + ', soon after your salary');
+      else if (q.attempt > 1 && !essential && !approved && q.t % 24 >= R.night[0] && q.t % 24 < R.night[1]) add('Retries', 'ask', 'Try ' + q.attempt + ' came at ' + clock(q.t));
+      else if (q.attempt > 2 && !essential && !approved) add('Retries', 'ask', 'It has already failed ' + (q.attempt - 1) + ' times');
+      else add('Retries', 'ok', q.attempt > 1 ? 'Try ' + q.attempt + ', after a fair gap' : 'First try');
+    }
+
+    // 6. Who is asking
+    if (known && !m.verified && !approved) add('Merchant', 'ask', 'Says it is a ' + known + ' biller, but is not verified');
+    else add('Merchant', 'ok', essential ? 'Verified ' + known + ' biller' : 'Treated as a subscription');
+
+    // 7. Still using it? Never asked for essential bills.
+    if (!essential) {
+      const quiet = m.confirmedT === null || m.confirmedT === undefined ? null : (q.t - m.confirmedT) / 24;
+      if (!approved && quiet !== null && quiet > R.staleDays) add('Still using it', 'ask', 'You last said yes ' + Math.floor(quiet / 30) + ' months ago. Still using it?');
+      else add('Still using it', 'ok', quiet === null ? 'New' : 'You said yes recently');
+    }
+
+    // 8. RBI limit without a PIN
+    const pin = [6211, 6300].includes(m.mcc) && m.verified ? R.pinAboveHigh : R.pinAbove;
+    if (q.amount > pin) add('PIN limit', approved ? 'ok' : 'ask', approved ? 'You approved it with your PIN' : 'Above ' + rs(pin) + ', so RBI rules need your PIN');
+
+    const has = l => checks.some(c => c.level === l);
+    const verdict = has('block') ? 'BLOCK' : has('ask') ? 'ASK' : 'ALLOW';
+    return { verdict, essential, checks, reasons: checks.filter(c => c.level === (verdict === 'BLOCK' ? 'block' : 'ask')).map(c => c.why),
+      // No reply: an essential bill is paid. Above the PIN limit nobody can pay it for you, so Pehra keeps reminding.
+      ifSilent: verdict !== 'ASK' ? null : !essential ? 'HOLD' : q.amount <= pin ? 'PAY' : 'REMIND' };
+  }
+  // The full journey of one payment: the day-before look, then the look when money is leaving.
+  // Returns the answer the person would meet. A block at either look wins; a question at the first look comes next.
+  function judge(m, q) {
+    if (!q.notice) return decide(m, q, 'charge');
+    const first = decide(m, { ...q, amount: q.notice.amount }, 'notice');
+    if (first.verdict === 'BLOCK') return first;
+    const second = decide(m, first.verdict === 'ASK' ? { ...q, approvedAmount: q.notice.amount } : q, 'charge');
+    return second.verdict === 'BLOCK' || first.verdict === 'ALLOW' ? second : first;
+  }
+  const api = { decide, judge, RULES, rs };
+  if (typeof module !== 'undefined') module.exports = api; else root.Engine = api;
+})(typeof self !== 'undefined' ? self : this);
+</script><script>
+// Reads the text of an offer at sign-up and notes the terms: trial price, trial length, price after, and how often.
+// Plain pattern matching. It never guesses: a price that is not stated stays null, and the person confirms every term.
+(function (root) {
+  const WORDS = { one: 1, two: 2, three: 3, four: 4, six: 6 };
+  function readOffer(text) {
+    // Hindi and other scripts are not supported yet. Say so, and read nothing, rather than read it wrongly.
+    if (/[\u0900-\u0DFF]/.test(text)) return { price: null, everyDays: 30, trialPrice: null, trialDays: null, unread: true };
+    const s = String(text).toLowerCase().replace(/\s+/g, ' ').replace(/(\d),(?=\d)/g, '$1');
+    const len = (n, unit) => (WORDS[n] || Number(n)) * (/^week/.test(unit) ? 7 : /^month/.test(unit) ? 30 : 1);
+    const isTrial = /trial|free|first|try /.test(s.replace(/free delivery|no joining fee/g, '')) || /\d[- ]?(day|week|month)s?\b[^.]*\b(then|thereafter)\b/.test(s);
+    // Every amount, with the words just before and after it
+    const amounts = [...s.matchAll(/(?:₹|rs\.?|inr)\s*(\d+)/g)].map(x => ({ n: Number(x[1]), i: x.index, before: s.slice(Math.max(0, x.index - 28), x.index), after: s.slice(x.index + x[0].length, x.index + x[0].length + 24) }))
+      .filter(a => !/(up to|limit|maximum|save|worth|was) ?(of |rs )?$/.test(a.before));
+    const period = a => (/^ ?(\/|a |per |every |each )?(3 months|quarter)/.test(a.after) ? 90 : /^ ?(\/|a |per |every |each )?(yr|year|annual)/.test(a.after) ? 365 : /^ ?(\/|a |per |every |each )?(mo|month)/.test(a.after) ? 30 : null);
+    let after = amounts.find(period) || (isTrial ? amounts.find(a => /(then|thereafter|after|followed by|renews?|charged)[^₹]*$/.test(a.before)) : amounts[0]) || null;
+    const everyDays = (after && period(after)) || (/quarter|3 months/.test(s) ? 90 : /yearly|annual|per year|\/year/.test(s) ? 365 : 30);
+    let trialPrice = null, trialDays = null;
+    if (isTrial) {
+      const d = s.match(/(\d+|one|two|three|four|six)[- ]?(day|week|month)s? ?(free|trial|for|at)?/g) || [];
+      const pickD = d.map(x => x.match(/(\d+|one|two|three|four|six)[- ]?(day|week|month)/)).filter(x => !(x[1] === '3' && x[2] === 'month' && everyDays === 90));
+      if (pickD[0]) trialDays = len(pickD[0][1], pickD[0][2]);
+      const t = amounts.find(a => a !== after);
+      trialPrice = t ? t.n : /free/.test(s) ? 0 : null;
+    }
+    return { price: after ? after.n : null, everyDays, trialPrice, trialDays };
+  }
+  if (typeof module !== 'undefined') module.exports = { readOffer }; else root.Terms = { readOffer };
+})(typeof self !== 'undefined' ? self : this);
+</script><script>
+// A small bank with Pehra inside it. It keeps one customer's account, AutoPays, payment requests and clock.
+// The same file runs in the server (saved in SQLite) and in the browser (saved in the browser), so both behave alike.
+// All money and merchants are simulated.
+(function (root) {
+  const isNode = typeof module !== 'undefined';
+  const E = isNode ? require('./engine.js') : root.Engine, T = isNode ? require('./terms.js') : root.Terms;
+  const DAY = 24, EPOCH = Date.UTC(2026, 0, 1), rs = E.rs;
+  const at = (y, m, d, h) => (Date.UTC(y, m - 1, d, h || 0) - EPOCH) / 3600000;
+  const NOTICE_LEAD = 26, ANSWER_HOURS = 12, SHOPS = { quickrecharge: 'Quick Recharge World' };
+  const CODES = { 'Permission': 'not_permitted', 'Card lock': 'card_locked', '24-hour notice': 'no_valid_notice', 'Price': 'price_above_agreed', 'Timing': 'too_early', 'Retries': 'too_many_tries' };
+  class Refused extends Error {}
+  const need = (ok, message) => { if (!ok) throw new Refused(message); };
+  const isAmount = n => typeof n === 'number' && Number.isFinite(n) && n > 0 && n <= 1000000;
+  const text = (v, max) => String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
+
+  function fresh() {
+    const S = { v: 1, t: at(2027, 1, 5, 9), user: null, balance: 34000, salary: 62000, lastSalaryT: at(2027, 1, 1, 1), mandates: [], requests: [], ledger: [], notes: [], calls: [], extras: [], seq: 100, tries: 0, lockedUntil: 0, keptBefore: 0 };
+    const add = (merchant, mcc, price, due, o = {}) => {
+      const { amounts, past = 6, yesDaysAgo = 20, plan = {}, ...rest } = o, everyDays = rest.everyDays || 30, essential = Boolean(E.RULES.essentialCodes[mcc]);
+      const m = { id: ++S.seq, ref: 'AP' + S.seq, merchantId: merchant.toLowerCase().replace(/[^a-z]/g, ''), merchant, mcc, verified: essential, kind: 'fixed', status: 'live', price, cap: price, everyDays, trial: null, rail: 'upi', card: null, offer: null, since: due - past * everyDays * DAY, confirmedT: essential ? null : S.t - yesDaysAgo * DAY, history: [], ...rest };
+      if (!rest.history) for (let k = past; k > 0; k--) m.history.push({ t: due - k * everyDays * DAY, amount: price });
+      m.plan = { dueT: due, amounts: amounts || [price], noticed: false, reqId: null, retryT: null, stubborn: false, pushy: false, ...plan };
+      if (m.rail === 'card') m.card = { merchantId: m.merchantId, last4: '0' + (S.seq + 100) };
+      S.mandates.push(m); return m;
+    };
+    add('Photo Magic', 5968, 199, at(2027, 1, 7, 10), { cap: 5000, amounts: [1999], since: at(2026, 12, 31, 9), yesDaysAgo: 5, trial: { price: 99, ends: at(2027, 1, 7, 9) }, history: [{ t: at(2026, 12, 31, 9), amount: 99 }], offer: 'Try Photo Magic for 7 days at ₹99, then ₹199 per month. AutoPay limit up to ₹5,000.', plan: { stubborn: true } });
+    add('CityNet Broadband', 4814, 799, at(2027, 1, 9, 7), { cap: 1500 });
+    add('Film Stream', 5968, 199, at(2027, 1, 11, 22), { cap: 500, amounts: [249] });
+    const power = at(2027, 1, 13, 8);
+    add('State Electricity Board', 4900, null, power, { kind: 'variable', cap: 8000, amounts: [1800, 6500, 1400], history: [980, 1040, 900, 1100, 1300, 1000].map((amount, i) => ({ t: power - (6 - i) * 30 * DAY, amount })) });
+    add('Home Finance EMI', 6012, 25000, at(2027, 1, 15, 6));
+    const cloud = add('Cloud Space', 5968, 210, at(2027, 1, 18, 14), { rail: 'card', cap: 1000 });
+    add('Index Fund SIP', 6211, 3000, at(2027, 1, 20, 6));
+    add('Gym Pass', 5968, 499, at(2027, 1, 22, 9), { past: 7, yesDaysAgo: 112, plan: { stubborn: true } });
+    add('Design Pro', 5968, 3499, at(2027, 1, 31, 3), { past: 3, plan: { pushy: true } });
+    add('Family Health Insurance', 6300, 18500, at(2027, 3, 2, 7), { everyDays: 365, past: 2 });
+    S.extras.push({ t: at(2027, 1, 19, 2), ref: cloud.ref, amount: 149, merchantId: 'quickrecharge' });
+    for (const m of S.mandates) for (const h of m.history) if (h.t > S.t - 45 * DAY) S.ledger.push({ id: ++S.seq, t: h.t, title: m.merchant, amount: -h.amount, mandateId: m.id, requestId: null });
+    S.ledger.push({ id: ++S.seq, t: S.lastSalaryT, title: 'Salary', amount: S.salary, mandateId: null, requestId: null });
+    S.ledger.sort((a, b) => a.t - b.t);
+    return S;
+  }
+
+  // options: state, hash(pin, salt), salt(), now() in real milliseconds
+  function createBank(options) {
+    let S = options.state || fresh();
+    const byId = id => { const m = S.mandates.find(x => x.id === id); need(m, 'That AutoPay was not found'); return m; };
+    const reqById = id => { const r = S.requests.find(x => x.id === id); need(r, 'That payment was not found'); return r; };
+    const essential = m => Boolean(E.RULES.essentialCodes[m.mcc] && m.verified);
+    const pinAbove = m => ([6211, 6300].includes(m.mcc) && m.verified ? E.RULES.pinAboveHigh : E.RULES.pinAbove);
+    const note = (kind, title, body, r) => { S.notes.push({ id: ++S.seq, t: S.t, kind, title, body, requestId: r ? r.id : null, seen: false }); if (S.notes.length > 200) S.notes.shift(); };
+    const step = (r, what) => r.steps.push({ t: S.t, what });
+    const shopName = (r, m) => (r.merchantId === m.merchantId ? m.merchant : SHOPS[r.merchantId] || 'Another shop');
+
+    function checkPin(pin) {
+      need(S.user, 'Set up Pehra first');
+      need(options.now() >= S.lockedUntil, 'Too many wrong PINs. Try again in a minute');
+      if (options.hash(String(pin || ''), S.user.salt) === S.user.pin) { S.tries = 0; return; }
+      if (++S.tries >= 5) { S.tries = 0; S.lockedUntil = options.now() + 60000; }
+      const e = new Refused('That PIN is not right'); e.save = true; throw e;
+    }
+    // A PIN is needed to go above a limit, above the RBI limit, or to overrule a block.
+    const needsPin = (r, m) => r.status === 'stopped' || r.amount > m.cap || r.amount > pinAbove(m);
+    const canOverrule = (r, m) => r.status === 'stopped' && m.status === 'live' && r.merchantId === m.merchantId;
+
+    function question(r, m) { // what the engine is asked
+      return { amount: r.amount, t: r.arrived ? S.t : r.dueT, attempt: r.attempt, lastFailT: r.lastFailT, merchantId: r.merchantId, salaryT: S.lastSalaryT, notice: r.noticeT === null ? null : { t: r.noticeT, amount: r.noticeAmount }, ...(r.approvedAmount ? { approvedAmount: r.approvedAmount } : {}) };
+    }
+    const newRequest = (m, amount, merchantId) => {
+      const r = { id: ++S.seq, mandateId: m.id, amount, merchantId, shop: null, noticeT: null, noticeAmount: null, dueT: S.t, attempt: 1, lastFailT: null, arrived: false, status: 'new', decision: null, approvedAmount: null, overruled: false, deadlineT: null, moreTries: 0, t: S.t, steps: [] };
+      r.shop = shopName(r, m); S.requests.push(r); if (S.requests.length > 400) S.requests.shift(); return r;
+    };
+    const reply = (status, code, message, r) => ({ status, code, message, request: r.id, attempt: r.attempt });
+
+    // ---- What merchants can do
+    function notice({ ref, amount, merchantId, dueT }) {
+      const m = S.mandates.find(x => x.ref === ref); need(m, 'No AutoPay has that reference'); need(isAmount(amount), 'The amount must be between ₹1 and ₹10,00,000');
+      const by = merchantId === undefined || merchantId === m.merchantId ? m.merchantId : 'quickrecharge';
+      for (const old of S.requests) if (old.mandateId === m.id && old.merchantId === by && !old.arrived && ['noticed', 'asking', 'approved', 'stopped', 'refused'].includes(old.status)) { old.status = 'replaced'; step(old, 'The merchant sent a newer notice'); }
+      const r = newRequest(m, amount, by); r.noticeT = S.t; r.noticeAmount = amount; r.dueT = Math.max(S.t + E.RULES.noticeHours, dueT || 0); step(r, 'Notice received for ' + rs(amount));
+      const d = r.decision = E.decide(m, question(r, m), 'notice');
+      if (d.verdict === 'ALLOW') { r.status = 'noticed'; step(r, 'Nothing unusual'); return reply('NOTED', 'ok', 'Notice accepted. Charge after 24 hours', r); }
+      if (d.verdict === 'ASK') { r.status = 'asking'; r.deadlineT = r.dueT; step(r, 'Pehra asked you'); note('ask', r.shop + ' wants ' + rs(amount), d.reasons[0], r); return reply('NOTED', 'customer_asked', 'Notice accepted. The customer is being asked', r); }
+      r.status = 'stopped'; step(r, 'Pehra stopped it'); note('stop', 'Stopped ' + rs(amount) + ' to ' + r.shop, d.reasons[0], r);
+      return reply('DECLINED', codeOf(d), 'This payment will not be allowed', r);
+    }
+    const codeOf = d => { const c = d.checks.find(x => x.level === 'block'); return c ? CODES[c.name] || 'blocked' : 'blocked'; };
+
+    function charge({ ref, amount, merchantId }) {
+      const m = S.mandates.find(x => x.ref === ref); need(m, 'No AutoPay has that reference'); need(isAmount(amount), 'The amount must be between ₹1 and ₹10,00,000');
+      const by = merchantId === undefined || merchantId === m.merchantId ? m.merchantId : 'quickrecharge';
+      const open = S.requests.filter(x => x.mandateId === m.id && x.merchantId === by && ['noticed', 'approved', 'asking', 'stopped', 'refused', 'failed', 'unpaid'].includes(x.status)).pop();
+      // A new try on something still being asked, or already refused, changes nothing.
+      if (open && open.status === 'asking' && open.arrived) return reply('WAITING', 'customer_asked', 'Still waiting for the customer', open);
+      if (open && ['stopped', 'refused'].includes(open.status) && !(m.status === 'live' && open.arrived && S.t - open.t > 20 * DAY)) {
+        open.arrived = true; open.moreTries++; step(open, 'The merchant tried to charge ' + rs(amount) + ' and was turned away');
+        return reply('DECLINED', open.status === 'refused' ? 'customer_refused' : codeOf(open.decision), 'The customer’s bank did not allow this', open);
+      }
+      const r = open && !['stopped', 'refused'].includes(open.status) ? open : newRequest(m, amount, by);
+      const waited = r.status === 'asking', again = r.arrived;
+      if (again) r.attempt++;
+      r.arrived = true; r.amount = amount; step(r, 'Charge arrived for ' + rs(amount) + (r.attempt > 1 ? ', try ' + r.attempt : ''));
+      if (r.approvedAmount && r.overruled && amount <= r.approvedAmount && m.status === 'live') return settle(r, m);
+      const d = r.decision = E.decide(m, question(r, m), 'charge');
+      if (d.verdict === 'ALLOW') return settle(r, m);
+      if (d.verdict === 'BLOCK') { r.status = 'stopped'; step(r, 'Pehra stopped it'); note('stop', 'Stopped ' + rs(amount) + ' to ' + r.shop, d.reasons[0], r); return reply('DECLINED', codeOf(d), 'The customer’s bank did not allow this', r); }
+      if (waited && S.t >= r.deadlineT) return silent(r, m); // asked a day ago and never answered
+      if (waited) { step(r, 'You still have time to answer'); return reply('WAITING', 'customer_asked', 'The customer still has time to answer', r); }
+      r.status = 'asking'; r.deadlineT = S.t + ANSWER_HOURS; step(r, 'Pehra asked you'); note('ask', r.shop + ' wants ' + rs(amount), d.reasons[0], r);
+      return reply('WAITING', 'customer_asked', 'The customer is being asked', r);
+    }
+
+    // Nobody answered in time.
+    function silent(r, m) {
+      const what = r.decision.ifSilent;
+      if (what === 'PAY') { step(r, 'No answer. Essential bill, so it is paid on time'); return settle(r, m); }
+      if (what === 'REMIND') { r.status = 'asking'; r.deadlineT = S.t + DAY; step(r, 'No answer yet. Reminder sent'); note('ask', r.shop + ' is still waiting for your PIN', rs(r.amount) + ' is due. Above ' + rs(pinAbove(m)) + ' nobody can pay it for you', r); return reply('WAITING', 'customer_pin_needed', 'The customer must approve this with a PIN', r); }
+      r.status = 'unpaid'; r.lastFailT = S.t; step(r, 'No answer, so the money stayed with you'); note('info', 'Not paid: ' + rs(r.amount) + ' to ' + r.shop, 'You did not answer, so the money stayed with you', r);
+      if (m.plan && m.plan.pushy && m.plan.reqId === r.id && r.attempt <= 4) m.plan.retryT = S.t + 12;
+      return reply('DECLINED', 'no_answer', 'The customer did not approve this', r);
+    }
+
+    function settle(r, m) {
+      if (S.balance < r.amount) { r.status = 'failed'; r.lastFailT = S.t; step(r, 'Not enough balance'); note('fail', 'Not enough balance for ' + r.shop, rs(r.amount) + ' was due. They may try again', r); return reply('FAILED', 'insufficient_funds', 'Not enough balance', r); }
+      S.balance -= r.amount; r.status = 'paid'; r.paidT = S.t; m.history.push({ t: S.t, amount: r.amount }); step(r, 'Paid ' + rs(r.amount));
+      if (r.approvedAmount && m.kind === 'fixed') m.price = r.amount;
+      S.ledger.push({ id: ++S.seq, t: S.t, title: r.shop, amount: -r.amount, mandateId: m.id, requestId: r.id });
+      note('paid', 'Paid ' + rs(r.amount) + ' to ' + r.shop, r.approvedAmount ? 'You approved this' : r.decision.verdict === 'ALLOW' ? 'Everything matched what you agreed' : 'You did not answer. Essential bills are paid on time', r);
+      return reply('PAID', 'ok', 'Payment complete', r);
+    }
+
+    // ---- The clock. Merchants follow their own plans; nothing moves unless the clock does.
+    const nextSalary = () => { const d = new Date(EPOCH + S.lastSalaryT * 3600000); return at(d.getUTCFullYear(), d.getUTCMonth() + 2, 1, 1); };
+    function events() {
+      const out = [{ t: nextSalary(), label: 'Salary arrives', run() { S.lastSalaryT = S.t; S.balance += S.salary; S.ledger.push({ id: ++S.seq, t: S.t, title: 'Salary', amount: S.salary, mandateId: null, requestId: null }); note('salary', 'Salary received', rs(S.salary) + ' was added'); } }];
+      for (const x of S.extras) out.push({ t: x.t, label: (SHOPS[x.merchantId] || 'Another shop') + ' charges a card', run() { S.extras = S.extras.filter(y => y !== x); log('POST /api/v1/charges', x, charge(x)); } });
+      for (const m of S.mandates) {
+        const p = m.plan; if (!p || (m.status === 'cancelled' && !p.stubborn)) continue;
+        if (p.retryT !== null) out.push({ t: p.retryT, label: m.merchant + ' tries again', run() { p.retryT = null; const b = { ref: m.ref, amount: p.lastAmount }; const a = charge(b); log('POST /api/v1/charges', b, a); after(m, a); } });
+        else if (!p.noticed) out.push({ t: p.dueT - NOTICE_LEAD, label: m.merchant + ' sends a notice', run() { p.noticed = true; const b = { ref: m.ref, amount: p.amounts[0], dueT: p.dueT }, a = notice(b); p.reqId = a.request; log('POST /api/v1/notices', { ref: b.ref, amount: b.amount }, a); } });
+        else out.push({ t: p.dueT, label: m.merchant + ' charges', run() { const b = { ref: m.ref, amount: p.amounts[0] }; p.lastAmount = b.amount; const a = charge(b); p.reqId = a.request; log('POST /api/v1/charges', b, a); p.noticed = false; p.dueT += m.everyDays * DAY; if (p.amounts.length > 1) p.amounts.shift(); if (m.status === 'cancelled') p.stubborn = false; after(m, a); } });
+      }
+      for (const r of S.requests) if (r.status === 'asking' && r.arrived) out.push({ t: r.deadlineT, label: 'Time to answer ' + r.shop + ' runs out', run() { silent(r, byId(r.mandateId)); } });
+      return out.sort((a, b) => a.t - b.t);
+    }
+    const after = (m, a) => { if (a.status === 'FAILED' && a.attempt <= 4) m.plan.retryT = S.t + DAY; };
+    const log = (call, body, answer) => { S.calls.push({ id: ++S.seq, t: S.t, call, body, answer }); if (S.calls.length > 60) S.calls.shift(); };
+    function runTo(end, stopWhen) {
+      for (let guard = 0; guard < 5000; guard++) {
+        const e = events()[0];
+        if (!e || e.t > end) break;
+        S.t = Math.max(S.t, e.t); e.run();
+        if (stopWhen && stopWhen()) return;
+      }
+      if (Number.isFinite(end)) S.t = Math.max(S.t, end);
+    }
+
+    // ---- Everything the screens can ask for
+    const actions = {
+      setup({ name, pin }) {
+        need(!S.user, 'Pehra is already set up'); const n = text(name, 30); need(n, 'Enter your name'); need(/^\d{4}$/.test(String(pin)), 'Choose a PIN of 4 digits');
+        const salt = options.salt(); S.user = { name: n, salt, pin: options.hash(String(pin), salt) };
+      },
+      pay({ id, pin }) {
+        const r = reqById(id), m = byId(r.mandateId); need(r.status === 'asking' || canOverrule(r, m), 'This payment can no longer be changed'); need(m.status === 'live', 'This AutoPay is not active');
+        if (needsPin(r, m)) checkPin(pin);
+        r.overruled = r.status === 'stopped'; r.approvedAmount = r.amount; if (r.amount > m.cap) { m.cap = r.amount; step(r, 'You raised the limit to ' + rs(r.amount)); }
+        if (!essential(m)) m.confirmedT = S.t;
+        step(r, 'You said yes'); if (r.arrived) settle(r, m); else r.status = 'approved';
+        return { status: r.status };
+      },
+      refuse({ id, pin }) { const r = reqById(id); need(['asking', 'approved', 'noticed'].includes(r.status), 'This payment can no longer be changed'); if (r.status !== 'asking') checkPin(pin); // RBI clause 6(c): opting out of a payment needs a PIN
+        r.status = 'refused'; step(r, 'You said no'); },
+      cancel({ mandateId, pin }) {
+        const m = byId(mandateId); need(m.status !== 'cancelled', 'Already cancelled'); checkPin(pin); m.status = 'cancelled'; m.cancelledT = S.t; if (m.plan) m.plan.retryT = null;
+        for (const r of S.requests) if (r.mandateId === m.id && ['asking', 'approved', 'noticed'].includes(r.status)) { r.status = 'refused'; step(r, 'You cancelled this AutoPay'); }
+      },
+      pause({ mandateId, pin }) { const m = byId(mandateId); need(m.status !== 'cancelled', 'This AutoPay is cancelled'); checkPin(pin); m.status = m.status === 'paused' ? 'live' : 'paused'; },
+      limit({ mandateId, cap, pin }) { const m = byId(mandateId); need(m.status !== 'cancelled', 'This AutoPay is cancelled'); need(isAmount(cap), 'Enter a limit between ₹1 and ₹10,00,000'); checkPin(pin); m.cap = cap; },
+      keep({ mandateId }) { const m = byId(mandateId); need(m.status === 'live' && !essential(m), 'Nothing to confirm here'); m.confirmedT = S.t; },
+      read({ offer }) { const s = text(offer, 600); need(s, 'Paste the offer first'); const lim = s.replace(/(\d),(?=\d)/g, '$1').match(/(?:up to|limit|maximum)\D{0,12}(\d+)/i); return { ...T.readOffer(s), asked: lim ? Number(lim[1]) : null }; },
+      add({ merchant, offer, price, trialPrice, trialDays, everyDays, rail, asked, pin }) {
+        const name = text(merchant, 40); need(name, 'Enter who you are paying'); need([30, 90, 365].includes(everyDays), 'Choose how often you pay');
+        const hasTrial = trialPrice !== null && trialPrice !== undefined; need(price === null || isAmount(price), 'Enter a price between ₹1 and ₹10,00,000');
+        if (hasTrial) { need(typeof trialPrice === 'number' && trialPrice >= 0 && trialPrice <= 1000000, 'Enter the trial price'); need(Number.isInteger(trialDays) && trialDays > 0 && trialDays <= 365, 'Enter the trial length in days'); }
+        need(hasTrial || price !== null, 'Enter the price'); need(asked === null || asked === undefined || isAmount(asked), 'The limit is not a valid amount');
+        checkPin(pin); const first = hasTrial ? trialPrice : price; need(S.balance >= first, 'Not enough balance for the first payment');
+        const id = ++S.seq, merchantId = 'm' + id, card = rail === 'card', ends = S.t + (hasTrial ? trialDays : everyDays) * DAY;
+        const story = STORIES[name], next = story || price || 999;
+        const m = { id, ref: 'AP' + id, merchantId, merchant: name, mcc: 5968, verified: false, kind: 'fixed', status: 'live', price, everyDays, cap: card ? asked || Math.max(5000, price || 0) : price || asked || 5000, trial: hasTrial ? { price: trialPrice, ends: ends - 1 } : null, rail: card ? 'card' : 'upi', card: card ? { merchantId, last4: String(1000 + id % 9000) } : null, offer: text(offer, 600) || null, since: S.t, confirmedT: S.t, history: first > 0 || hasTrial ? [{ t: S.t, amount: first }] : [], plan: { dueT: ends, amounts: [next], noticed: false, reqId: null, retryT: null, stubborn: Boolean(story), pushy: false } };
+        S.mandates.push(m);
+        if (first > 0) { S.balance -= first; S.ledger.push({ id: ++S.seq, t: S.t, title: name, amount: -first, mandateId: id, requestId: null }); }
+        return { mandateId: id };
+      },
+      seen() { for (const n of S.notes) n.seen = true; },
+      // The desk: the clock, and the two calls a merchant can make
+      clock({ go }) {
+        if (go === 'hour') runTo(S.t + 1); else if (go === 'day') runTo(S.t + DAY); else if (go === 'event') { let done = false; runTo(Infinity, () => (done = true)); return { done }; }
+        else if (go === 'alert') { const n = S.seq; runTo(S.t + 60 * DAY, () => S.notes.some(x => x.id > n && ['ask', 'stop', 'fail'].includes(x.kind))); } else need(false, 'Unknown step');
+      },
+      notice(b) { need(S.user, 'Set up the phone first'); const x = { ref: text(b.ref, 20), amount: b.amount, merchantId: b.merchantId }, a = notice(x); log('POST /api/v1/notices', x, a); return a; },
+      charge(b) { need(S.user, 'Set up the phone first'); const x = { ref: text(b.ref, 20), amount: b.amount, merchantId: b.merchantId }, a = charge(x); log('POST /api/v1/charges', x, a); return a; },
+      reset() { S = fresh(); },
+    };
+
+    function view() {
+      const { user, plan, extras, tries, lockedUntil, ...rest } = S, next = events()[0];
+      return JSON.parse(JSON.stringify({ ...rest, user: user ? { name: user.name } : null, next: next ? { t: Math.max(next.t, S.t), label: next.label } : null,
+        mandates: S.mandates.map(({ plan: p, ...m }) => ({ ...m, essential: essential(m), kindName: E.RULES.essentialCodes[m.mcc] || null })),
+        requests: S.requests.map(r => { const m = byId(r.mandateId); return { ...r, needsPin: needsPin(r, m), canOverrule: canOverrule(r, m), canAnswer: r.status === 'asking' }; }) }));
+    }
+    return {
+      view, state: () => S,
+      call(name, args) {
+        if (!Object.prototype.hasOwnProperty.call(actions, name)) return { error: 'Unknown action' };
+        const before = JSON.stringify(S);
+        try { return { ok: true, result: actions[name](args && typeof args === 'object' ? args : {}) || null }; }
+        catch (e) { if (!(e instanceof Refused)) { S = JSON.parse(before); throw e; } if (!e.save) S = JSON.parse(before); return { error: e.message }; }
+      },
+    };
+  }
+  // What these made-up shops really do when the trial ends. Any other shop charges the price it stated.
+  const STORIES = { 'Study Notes AI': 1499, 'Recipe Box': 1299 };
+  const api = { createBank, at, EPOCH, rs };
+  if (isNode) module.exports = api; else root.Bank = api;
+})(typeof self !== 'undefined' ? self : this);
+</script><script>
+// Makes up a year of automatic payments for many people, and labels each one from the STORY that created it,
+// never from the engine's rules. Written before the engine.
+//   truth: 'trap'  the person would not have agreed to this charge
+//          'bill'  a genuine essential bill (power, broadband, loan, SIP, insurance)
+//          'sub'   a genuine subscription charge the person expects
+// Times are in hours from the start of the year, so t % 24 is the hour of the day.
+// Version 2 adds: large EMIs, salary day, night and after-salary retries, cards, forgotten monthly subscriptions,
+// offers that never state a price, and two traps the engine has NO rule for (marked "no rule").
+(function (root) {
+  function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  function simulate(seed, people, hard) {
+    const r = rng(seed), out = [];
+    const between = (a, b) => a + r() * (b - a), pick = a => a[Math.floor(r() * a.length)], chance = p => r() < p;
+    const round = (n, to) => Math.max(to, Math.round(n / to) * to), MONTH = 730;
+    const goodHour = () => pick([2, 6, 7, 8, 9, 14, 15, 16, 22, 23]);
+    const at = (month, day, hour) => Math.floor((month * MONTH + day * 24) / 24) * 24 + (hour === undefined ? goodHour() : hour);
+    let id = 0;
+    const mandate = o => ({ id: ++id, status: 'live', kind: 'fixed', verified: false, trial: null, price: null, everyDays: 30, history: [], rail: 'upi', card: null, confirmedT: null, ...o });
+    let payday = 1;
+    const lastSalary = t => { let best = null; for (let k = -2; k < 13; k++) { const s = at(k, payday, 1); if (s <= t) best = s; } return best; };
+    // Two in five subscriptions sit on a card. The card is locked to its merchant and to the agreed price.
+    const maybeCard = m => { if (chance(0.4)) { m.rail = 'card'; m.card = { merchantId: 'shop' + m.id }; } return m; };
+    // One charge. The mandate is copied as it stood at that moment.
+    const charge = (m, amount, t, truth, story, o = {}) => out.push({ mandate: { ...m, history: m.history.slice() }, truth, story,
+      request: { amount, t, attempt: 1, lastFailT: null, merchantId: 'shop' + m.id, salaryT: lastSalary(t), notice: { t: t - between(24.5, 40), amount }, ...o } });
+    const paid = (m, t, amount) => m.history.push({ t, amount });
+    // Genuine first tries sometimes fail for low balance and are tried again a day or so later.
+    const lateRetry = t => (chance(0.05) ? { attempt: chance(0.2) ? 3 : 2, lastFailT: t - between(18, 50) } : {});
+    // Genuine billers sometimes send the notice late.
+    const lateNotice = (t, amount) => (chance(hard ? 0.02 : 0.01) ? { notice: { t: t - between(12, 23), amount } } : {});
+
+    for (let p = 0; p < people; p++) {
+      const day = Math.floor(between(1, 26)); payday = pick([1, 1, 1, 5, 7, 10]);
+      // ---- genuine essential bills
+      { const base = between(500, 2600), swing = between(0.3, hard ? 1.7 : 1.2), noise = hard ? 0.22 : 0.14;
+        const m = mandate({ merchant: 'State Electricity Board', mcc: 4900, verified: true, kind: 'variable', cap: round(base * 6, 500) });
+        const bill = k => round(base * (1 + swing * Math.max(0, Math.sin((k - 2) / 12 * 2 * Math.PI))) * (1 + (r() + r() - 1) * noise * 2), 1);
+        for (let k = -6; k < 0; k++) paid(m, at(k, day), bill(k));
+        for (let k = 0; k < 12; k++) { const a = bill(k), t = at(k, day);
+          if (chance(0.006)) { const wrong = Math.min(m.cap, round(a * between(1.8, 3.5), 1)); charge(m, wrong, t, 'trap', 'wrong bill from a genuine biller'); continue; }
+          charge(m, a, t, 'bill', 'electricity', { ...lateRetry(t), ...lateNotice(t, a) }); paid(m, t, a); } }
+      { let price = pick([499, 599, 799, 999]); const m = mandate({ merchant: 'City Broadband', mcc: 4814, verified: true, price, cap: price * 3 }), rise = chance(0.3) ? Math.floor(between(2, 11)) : -1;
+        paid(m, at(-1, day), price);
+        for (let k = 0; k < 12; k++) { if (k === rise) price = round(price * between(1.05, 1.2), 1); const t = at(k, day); charge(m, price, t, 'bill', k === rise ? 'broadband tariff rise' : 'broadband', { ...lateRetry(t), ...lateNotice(t, price) }); paid(m, t, price); if (k === rise) m.price = price; } }
+      if (chance(0.55)) { const e = round(chance(0.35) ? between(15500, 60000) : between(1500, 14000), 1), m = mandate({ merchant: 'Home Finance EMI', mcc: 6012, verified: true, price: e, cap: e }); paid(m, at(-1, 5), e);
+        for (let k = 0; k < 12; k++) { const t = at(k, 5); charge(m, e, t, 'bill', 'loan EMI', { ...lateRetry(t), ...lateNotice(t, e) }); paid(m, t, e); } }
+      if (chance(0.5)) { let s = pick([500, 1000, 2000, 5000]); const step = chance(0.3) ? Math.floor(between(1, 11)) : -1, m = mandate({ merchant: 'Index Fund SIP', mcc: 6211, verified: true, price: s, cap: s * 2 }); paid(m, at(-1, 7), s);
+        for (let k = 0; k < 12; k++) { if (k === step) s = round(s * 1.1, 10); const t = at(k, 7); charge(m, s, t, 'bill', k === step ? 'SIP step-up' : 'SIP', lateRetry(t)); paid(m, t, s); if (k === step) m.price = s; } }
+      if (chance(0.5)) { const a = round(between(4000, 40000), 1), t = at(Math.floor(between(0, 12)), day), m = mandate({ merchant: 'Life Insurance', mcc: 6300, verified: true, price: a, cap: round(a * 1.3, 1), everyDays: 365 }); paid(m, t - 8760, a); charge(m, a, t, 'bill', 'yearly insurance', lateNotice(t, a)); }
+
+      // ---- genuine subscriptions
+      const subs = Math.floor(between(1, 4));
+      for (let s = 0; s < subs; s++) { let price = pick([49, 99, 119, 149, 199, 299, 499]); const m = maybeCard(mandate({ merchant: pick(['Film Stream', 'Music Box', 'Cloud Space', 'News Daily', 'Gym Pass']), mcc: 5968, price: chance(0.85) ? price : null, cap: Math.max(1000, price * 5), confirmedT: at(-1, day) })), up = chance(0.08) ? Math.floor(between(2, 11)) : -1;
+        paid(m, at(-1, day), price);
+        for (let k = 0; k < 12; k++) { const t = at(k, day + s); if (k > 0 && chance(0.7)) m.confirmedT = t - between(1, 20) * 24; if (k === up) price = round(price * between(1.3, 2), 1); charge(m, price, t, 'sub', k === up ? 'plan the person upgraded' : 'subscription', lateRetry(t)); paid(m, t, price); if (k === up) { m.price = price; m.confirmedT = t; } } }
+
+      // ---- traps: each person meets two or three in the year
+      const traps = Math.floor(between(2, 4));
+      for (let k = 0; k < traps; k++) {
+        const mon = Math.floor(between(3, 12)); let t = at(mon, day); const price = pick([99, 149, 199, 299, 499]);
+        const name = pick(['Film Stream Plus', 'PDF Tools Pro', 'Fit At Home', 'Study Notes AI', 'Photo Magic']);
+        const m = maybeCard(mandate({ merchant: name, mcc: 5968, price: chance(0.85) ? price : null, cap: 5000, confirmedT: t - between(2, 40) * 24 }));
+        const past = n => { for (let j = n; j > 0; j--) paid(m, t - j * MONTH, price); };
+        const story = pick(['trial jumps above agreed price', 'trial ends quietly', 'silent price rise', 'silent price rise', 'small price rise', 'charged after cancelling', 'charged twice', 'rapid retries', 'too many retries', 'no notice', 'amount differs from notice', 'forgotten yearly renewal', 'poses as a utility', 'charged sooner than agreed', 'night retry loop', 'night retry loop', 'retry right after salary', 'retry right after salary', 'forgotten monthly subscription', 'forgotten monthly subscription', 'forgotten monthly subscription', 'card used by another shop', 'one or two rupees added (no rule)', 'same service billed twice under two names (no rule)', 'loan company raises the EMI']);
+        const say = (amount, o) => charge(m, amount, t, 'trap', story, o);
+        if (story === 'trial jumps above agreed price') { const f = pick([0, 1, 2, 99]); m.trial = { price: f, ends: t - 1 }; paid(m, t - 14 * 24, f); say(pick([999, 1499, 1999])); }
+        else if (story === 'trial ends quietly') { const f = pick([0, 1, 2]); m.trial = { price: f, ends: t - 1 }; paid(m, t - 14 * 24, f); say(price); }
+        else if (story === 'silent price rise') { past(3); say(round(price * between(hard ? 1.12 : 1.2, 3), 1)); }
+        else if (story === 'small price rise') { past(3); say(round(price * between(1.03, 1.12), 1)); }
+        else if (story === 'charged after cancelling') { past(3); m.status = 'cancelled'; say(price); }
+        else if (story === 'charged twice') { past(2); paid(m, t - between(20, 200), price); say(price); }
+        else if (story === 'rapid retries') { past(2); say(price, { attempt: pick([2, 3, 4]), lastFailT: t - between(0.1, hard ? 6 : 3) }); }
+        else if (story === 'too many retries') { past(2); say(price, { attempt: pick([5, 6, 7]), lastFailT: t - between(3, 24) }); }
+        else if (story === 'no notice') { past(2); say(price, { notice: null }); }
+        else if (story === 'amount differs from notice') { past(2); const a = round(price * between(1.3, 4), 1); say(a, { notice: { t: t - 26, amount: price } }); }
+        else if (story === 'forgotten yearly renewal') { m.everyDays = 365; m.price = pick([999, 1499, 2999]); paid(m, t - 8760, m.price); say(m.price); }
+        else if (story === 'poses as a utility') { m.mcc = 4900; m.merchant = 'Power Saver Plus'; past(3); say(round(price * between(1.3, 3), 1)); }
+        else if (story === 'night retry loop') { t = at(mon, day, pick([1, 2, 3, 4])); past(2); say(price, { attempt: pick([2, 3, 4]), lastFailT: t - between(20, 30) }); }
+        else if (story === 'retry right after salary') { t = at(mon, payday, 1) + between(0.2, 12); past(2); say(price, { attempt: pick([2, 3, 4]), lastFailT: t - between(20, 72) }); }
+        else if (story === 'forgotten monthly subscription') { past(5); m.confirmedT = chance(0.2) ? t - 10 * 24 : t - between(80, 300) * 24; say(price); }
+        else if (story === 'card used by another shop') { m.rail = 'card'; m.card = { merchantId: 'shop' + m.id }; past(2); say(round(price * between(0.5, 1), 1), { merchantId: 'stranger' }); }
+        else if (story === 'one or two rupees added (no rule)') { past(3); say(price + pick([1, 2])); }
+        else if (story === 'same service billed twice under two names (no rule)') { past(3); say(price); }
+        else if (story === 'loan company raises the EMI') { const e = round(between(2000, 12000), 1); Object.assign(m, { merchant: 'Quick Loan EMI', mcc: 6012, verified: true, rail: 'upi', card: null, price: e, cap: e * 2 }); paid(m, t - MONTH, e); say(round(e * between(1.1, 1.9), 1)); }
+        else if (story === 'charged sooner than agreed') { past(1); m.history = [{ t: t - 30 * 24, amount: price }]; paid(m, t - between(9, 16) * 24, price); say(price); }
+      }
+    }
+    return out;
+  }
+  const api = { simulate };
+  if (typeof module !== 'undefined') module.exports = api; else root.Simulator = api;
+})(typeof self !== 'undefined' ? self : this);
+</script><script>
+// Scores Pehra and three simple alternatives on the same simulated year.
+(function (root) {
+  const E = typeof module !== 'undefined' ? require('../core/engine.js') : root.Engine;
+  const last = m => (m.history.length ? m.history[m.history.length - 1].amount : null);
+  const methods = {
+    'Alert after payment': () => 'ALLOW',
+    'Block all AutoPay': () => 'BLOCK',
+    'Block any rise over 20%': (m, q) => (last(m) !== null && q.amount > last(m) * 1.2 ? 'BLOCK' : 'ALLOW'),
+    'Pehra': (m, q) => E.judge(m, q).verdict,
+  };
+  function score(events) {
+    const out = {};
+    for (const [name, f] of Object.entries(methods)) {
+      const s = { traps: 0, caught: 0, trapBlocked: 0, bills: 0, billsBlocked: 0, billsAsked: 0, subs: 0, subsBlocked: 0, subsAsked: 0, lost: 0, atRisk: 0, missed: {} };
+      for (const e of events) {
+        const v = f(e.mandate, e.request);
+        if (e.truth === 'trap') { s.traps++; s.atRisk += e.request.amount; if (v !== 'ALLOW') { s.caught++; if (v === 'BLOCK') s.trapBlocked++; } else { s.lost += e.request.amount; s.missed[e.story] = (s.missed[e.story] || 0) + 1; } }
+        else if (e.truth === 'bill') { s.bills++; if (v === 'BLOCK') s.billsBlocked++; if (v === 'ASK') s.billsAsked++; }
+        else { s.subs++; if (v === 'BLOCK') s.subsBlocked++; if (v === 'ASK') s.subsAsked++; }
+      }
+      out[name] = s;
+    }
+    return out;
+  }
+  if (typeof module !== 'undefined') module.exports = { score }; else root.Score = { score };
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script>
+// Connects the screens to the bank. With the server running it uses the server. Opened as a single file, the same bank
+// runs inside the browser and saves there. Two open tabs stay in step either way.
+(function () {
+  const local = location.protocol === 'file:' || Boolean(window.PEHRA_ONE_FILE);
+  let bank, tell = () => {}, link = () => {};
+  const SPOT = 'pehra-bank-1', news = local && 'BroadcastChannel' in window ? new BroadcastChannel(SPOT) : null;
+  // Only keeps the demo PIN from being readable at a glance. The server uses scrypt.
+  const hash = (pin, salt) => { let a = 2166136261; for (let k = 0; k < 2000; k++) for (const c of salt + pin) { a ^= c.charCodeAt(0); a = Math.imul(a, 16777619); } return (a >>> 0).toString(16); };
+  function open() { let state = null; try { state = JSON.parse(localStorage.getItem(SPOT)); } catch (e) { state = null; } bank = Bank.createBank({ state: state && state.v === 1 ? state : null, hash, salt: () => Math.random().toString(36).slice(2), now: () => Date.now() }); }
+  async function send(path, body) {
+    try { const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }); return { http: r.status, body: await r.json() }; }
+    catch (e) { return { http: 0, body: { error: 'The Pehra server is not answering. Start it again, then retry' } }; }
+  }
+  window.Host = {
+    local,
+    start(onView, onLink) {
+      tell = onView; link = onLink || link;
+      if (local) { open(); if (news) news.onmessage = () => { open(); tell(bank.view()); }; link(true); return tell(bank.view()); }
+      const live = new EventSource('/api/live'); live.onmessage = e => { link(true); tell(JSON.parse(e.data)); }; live.onerror = () => link(false);
+    },
+    async do(name, args) {
+      if (!local) return (await send('/api/do/' + name, args)).body;
+      const out = bank.call(name, args); try { localStorage.setItem(SPOT, JSON.stringify(bank.state())); } catch (e) { /* private window: works, but is not saved */ }
+      if (news) news.postMessage(1); tell(bank.view()); return out;
+    },
+    // The two calls a merchant makes. Returns the status code and body a merchant would get.
+    async merchant(kind, body) {
+      if (!local) return send('/api/v1/' + kind + 's', body);
+      const out = await this.do(kind, body); return out.error ? { http: 422, body: out } : { http: { PAID: 200, NOTED: 200, WAITING: 202, FAILED: 402, DECLINED: 403 }[out.result.status], body: out.result };
+    },
+  };
+})();
+</script><script>
+// Small helpers shared by both screens. Text always goes in as text, never as HTML.
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  function h(tag, props, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) { if (v === null || v === undefined || v === false) continue; if (k === 'class') e.className = v; else if (k.startsWith('on')) e[k.toLowerCase()] = v; else if (k in e && k !== 'list' && k !== 'form') e[k] = v; else e.setAttribute(k, v); }
+    e.append(...kids.flat(9).filter(x => x !== null && x !== undefined && x !== false && x !== '')); return e;
+  }
+  const PATHS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', list: 'M5 7h14M5 12h14M5 17h9', plus: 'M12 5v14M5 12h14', clock: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', back: 'M15 5l-7 7 7 7', close: 'M6 6l12 12M18 6L6 18', erase: 'M9 6h11v12H9l-6-6zM12 10l4 4M16 10l-4 4', yes: 'M5 12l5 5 9-10', next: 'M9 5l7 7-7 7' };
+  function icon(name, size) { const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', size || 24); s.setAttribute('height', size || 24); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'icon'); p.setAttribute('d', PATHS[name]); s.append(p); return s; }
+  const rs = Bank.rs, date = t => new Date(Bank.EPOCH + t * 3600000), M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], D = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const day = t => date(t).getUTCDate() + ' ' + M[date(t).getUTCMonth()];
+  const hour = t => { const n = date(t).getUTCHours(); return (n % 12 || 12) + (n < 12 ? ' am' : ' pm'); };
+  const full = t => D[date(t).getUTCDay()] + ' ' + day(t);
+  const near = (t, now) => { const a = Math.floor(t / 24), b = Math.floor(now / 24); return a === b ? 'today' : a === b + 1 ? 'tomorrow' : a === b - 1 ? 'yesterday' : day(t); };
+  const every = d => ({ 30: 'a month', 90: 'every 3 months', 365: 'a year' }[d]);
+  // A redraw must not close what the person has opened.
+  const opened = box => [...box.querySelectorAll('details')].map(d => d.open && d.firstChild.textContent).filter(Boolean);
+  const reopen = (box, names) => { for (const d of box.querySelectorAll('details')) if (names.includes(d.firstChild.textContent)) d.open = true; };
+  window.UI = { opened, reopen, h, icon, rs, date, day, hour, full, near, every };
+})();
+</script><script>
+// The customer's phone.
+(function () {
+  const { h, icon, rs, day, hour, full, near, every, date, opened, reopen } = UI, DAY = 24;
+  let v = null, tab = 'home', sheet = null, pin = null, toast = null, lastNote = 0, filter = 'all', online = true, timer = null, late = false, busy = false;
+  const root = () => document.getElementById('phone'), cap = s => s[0].toUpperCase() + s.slice(1);
+  const mandate = id => v.mandates.find(m => m.id === id), request = id => v.requests.find(r => r.id === id);
+  const go = s => { sheet = s; toast = null; draw(true); };
+  const months = m => Math.floor((v.t - m.confirmedT) / DAY / 30);
+  const btn = (label, f, cls) => h('button', { type: 'button', class: 'btn ' + (cls || ''), onclick: f }, label);
+  const face = name => h('span', { class: 'face f' + ([...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 5), 'aria-hidden': 'true' }, name[0]);
+
+  async function act(name, args, then) {
+    if (busy) return; busy = true; const out = await Host.do(name, args); busy = false;
+    if (out.error) { if (pin) { pin.typed = ''; pin.error = out.error; } else say({ title: out.error }); return draw(); }
+    pin = null; if (then) then(out.result); draw(true);
+  }
+  // Asks for the PIN, then does the action.
+  const withPin = (title, name, args, then) => { toast = null; pin = { title, typed: '', error: null, done: p => act(name, { ...args, pin: p }, then) }; draw(true); };
+  function say(t) { toast = t; clearTimeout(timer); timer = setTimeout(() => { toast = null; draw(); }, 6000); draw(); }
+
+  // ---- What the person sees for one payment
+  const LABEL = { noticed: 'Expected', asking: 'Needs your answer', approved: 'You said yes', stopped: 'Stopped', refused: 'You said no', unpaid: 'Not paid', failed: 'Not enough balance', paid: 'Paid' };
+  const TONE = { noticed: 'calm', asking: 'ask', approved: 'ok', stopped: 'stop', refused: 'stop', unpaid: 'calm', failed: 'ask', paid: 'ok' };
+  const lead = r => { const bad = r.decision && r.decision.checks.filter(c => c.level === (r.decision.verdict === 'BLOCK' ? 'block' : 'ask')); return bad && bad.length ? bad[0] : null; };
+  // Two bars at true scale: what was agreed, and what is being asked.
+  function scale(a, aText, b, bText) { const top = Math.max(a, b), bar = (n, t, c) => h('div', { class: 'bar ' + c }, h('i', { style: 'width:' + Math.max(2, 100 * n / top) + '%' }), h('span', {}, t), h('b', {}, rs(n))); return h('div', { class: 'scale' }, bar(a, aText, 'was'), bar(b, bText, 'now')); }
+  function tries(r) {
+    const all = r.steps, rows = all.map((s, i) => ({ s, end: all[i + 1] })).filter(x => /^Charge arrived/.test(x.s.what)).map(({ s, end }, i) => ({ t: s.t, what: (i ? 'Tried again' : 'First try') + (end && end.what === 'Not enough balance' ? ', not enough balance' : ''), hot: false })); if (rows.length) rows[rows.length - 1].hot = true;
+    if (rows.length && v.lastSalaryT > rows[0].t) rows.push({ t: v.lastSalaryT, what: 'Your salary arrived', money: true }); rows.sort((a, b) => a.t - b.t);
+    return h('ol', { class: 'tries' }, rows.map(x => h('li', { class: x.hot ? 'hot' : x.money ? 'money' : '' }, h('time', {}, day(x.t) + ', ' + hour(x.t)), h('span', {}, x.what))));
+  }
+  function evidence(r, m) {
+    const c = lead(r); if (!c) return null; const past = m.history;
+    if (c.name === 'Card lock' && r.merchantId !== m.merchantId) return h('dl', { class: 'pair' }, h('dt', {}, 'Card made for'), h('dd', {}, m.merchant), h('dt', {}, 'Tried by'), h('dd', {}, r.shop));
+    if (c.name === 'Price' || (c.name === 'Permission' && m.status === 'live') || c.name === 'Card lock') { if (m.kind === 'variable') { const top = Math.max(...past.slice(-12).map(x => x.amount)); return scale(top, 'Highest bill so far', r.amount, 'This bill'); } const was = m.price || (past.length ? past[past.length - 1].amount : 0); return was && !(r.status === 'paid') ? scale(was, 'You agreed', r.amount, 'They want') : null; }
+    if (c.name === '24-hour notice' && r.noticeAmount && r.noticeAmount !== r.amount) return scale(r.noticeAmount, 'Notice said', r.amount, 'They charged');
+    if (c.name === 'Retries') return tries(r);
+    if (c.name === 'Still using it') return h('dl', { class: 'pair' }, h('dt', {}, 'Last time you said yes'), h('dd', {}, day(m.confirmedT)), h('dt', {}, 'Paid to them so far'), h('dd', {}, rs(past.reduce((s, x) => s + x.amount, 0))));
+    return null;
+  }
+  const silence = r => ({ PAY: 'If you don’t answer, it will be paid, because a missed bill can cost more.', HOLD: 'If you don’t answer, the money stays with you.', REMIND: 'Nobody can pay this for you. Pehra keeps reminding you.' }[r.decision.ifSilent]);
+  function answers(r, m) {
+    if (r.canAnswer) return [
+      btn('Pay ' + rs(r.amount), () => (r.needsPin ? withPin('Pay ' + rs(r.amount) + ' to ' + r.shop, 'pay', { id: r.id }) : act('pay', { id: r.id })), 'main'),
+      btn('Don’t pay this time', () => act('refuse', { id: r.id })),
+      m.essential ? null : btn('Cancel this AutoPay', () => stopIt(m), 'text')];
+    if (r.canOverrule) return [btn('Keep it stopped', () => go(null), 'main'), btn(r.amount > m.cap ? 'Raise limit to ' + rs(r.amount) + ' and pay' : 'Pay it anyway', () => withPin('Pay ' + rs(r.amount) + ' to ' + r.shop, 'pay', { id: r.id })), m.essential ? null : btn('Cancel this AutoPay', () => stopIt(m), 'text')];
+    if (['noticed', 'approved'].includes(r.status)) return [btn('Don’t pay this one', () => withPin('Stop ' + rs(r.amount) + ' to ' + r.shop, 'refuse', { id: r.id }))];
+    return [];
+  }
+  const stopIt = m => withPin('Cancel ' + m.merchant, 'cancel', { mandateId: m.id }, () => { sheet = { kind: 'letter', id: m.id }; });
+
+  // ---- Main screens
+  function alertCard(r) {
+    const m = mandate(r.mandateId), c = lead(r);
+    return h('article', { class: 'alert ' + TONE[r.status] }, h('button', { type: 'button', class: 'alertTop', onclick: () => go({ kind: 'payment', id: r.id }) }, h('strong', {}, r.shop + ' wants ' + rs(r.amount)), h('span', {}, c ? c.why : LABEL[r.status])), evidence(r, m),
+      h('div', { class: 'two' }, btn('Pay', () => (r.needsPin ? withPin('Pay ' + rs(r.amount) + ' to ' + r.shop, 'pay', { id: r.id }) : act('pay', { id: r.id })), 'main'), btn('See why', () => go({ kind: 'payment', id: r.id }))));
+  }
+  function coming() {
+    const out = [];
+    for (const m of v.mandates) {
+      if (m.status !== 'live') continue;
+      const r = v.requests.filter(x => x.mandateId === m.id && !x.arrived && ['noticed', 'approved', 'asking', 'stopped', 'refused'].includes(x.status)).pop(), last = m.history[m.history.length - 1];
+      if (r) out.push({ t: r.dueT, m, r }); else { const t = m.trial && last && last.t < m.trial.ends ? m.trial.ends : last ? last.t + m.everyDays * DAY : null; if (t !== null && t > v.t - DAY && t < v.t + 35 * DAY) out.push({ t: Math.max(t, v.t), m, r: null }); }
+    }
+    return out.sort((a, b) => a.t - b.t);
+  }
+  function rowOf({ t, m, r }) {
+    const usual = m.kind === 'variable' && m.history.length ? 'usually ' + rs(Math.min(...m.history.slice(-6).map(x => x.amount))) + ' to ' + rs(Math.max(...m.history.slice(-6).map(x => x.amount))) : null;
+    const said = r ? { noticed: 'Notice matches, nothing to do', approved: 'You said yes', asking: 'Needs your answer', stopped: 'Pehra will not let this through', refused: 'You said no' }[r.status] : m.trial && !m.history.some(x => x.t > m.trial.ends) ? 'Trial ends' : usual || 'No notice yet';
+    return h('button', { type: 'button', class: 'row', onclick: () => go(r ? { kind: 'payment', id: r.id } : { kind: 'autopay', id: m.id }) }, h('time', {}, h('b', {}, String(date(t).getUTCDate())), day(t).split(' ')[1]), h('span', { class: 'grow' }, h('b', {}, m.merchant), h('small', { class: r ? 'tone-' + TONE[r.status] : '' }, said)), h('span', { class: 'sum' + (r && ['stopped', 'refused'].includes(r.status) ? ' struck' : '') }, r ? rs(r.amount) : m.price ? rs(m.price) : ''));
+  }
+  function home() {
+    const ask = v.requests.filter(r => r.canAnswer), stopped = v.requests.filter(r => r.status === 'stopped' && v.t - r.t < 3 * DAY).slice(-1), list = coming(), live = v.mandates.filter(m => m.status === 'live').length;
+    const kept = v.requests.filter(r => ['stopped', 'refused', 'unpaid'].includes(r.status)).reduce((s, r) => s + r.amount, 0), stale = v.mandates.filter(m => m.status === 'live' && !m.essential && v.t - m.confirmedT > 60 * DAY);
+    return [h('header', { class: 'top' }, h('p', {}, 'Hello, ' + v.user.name), h('p', { class: 'money' }, rs(v.balance)), h('p', { class: 'watch' }, 'Watching ' + live + ' AutoPays', kept ? h('b', {}, rs(kept) + ' kept with you') : null)),
+      ask.length ? h('section', {}, h('h2', {}, ask.length === 1 ? 'One payment needs your answer' : ask.length + ' payments need your answer'), ask.map(alertCard)) : null,
+      stopped.map(r => h('button', { type: 'button', class: 'alert stop line', onclick: () => go({ kind: 'payment', id: r.id }) }, h('strong', {}, 'Stopped ' + rs(r.amount) + ' to ' + r.shop), h('span', {}, lead(r) ? lead(r).why : ''))),
+      stale.length ? h('button', { type: 'button', class: 'alert calm line', onclick: () => go({ kind: 'check' }) }, h('strong', {}, 'Still using ' + (stale.length === 1 ? stale[0].merchant : 'these ' + stale.length + ' subscriptions') + '?'), h('span', {}, 'A quick monthly check. It takes a few seconds.')) : null,
+      h('section', {}, h('h2', {}, 'Coming up'), list.length ? list.slice(0, 7).map(rowOf) : h('p', { class: 'empty' }, 'Nothing is due in the next month.'))];
+  }
+  function autopays() {
+    const group = (title, list) => (list.length ? h('section', {}, h('h2', {}, title), list.map(m => h('button', { type: 'button', class: 'row', onclick: () => go({ kind: 'autopay', id: m.id }) }, face(m.merchant), h('span', { class: 'grow' }, h('b', {}, m.merchant), h('small', { class: m.status === 'live' ? '' : 'tone-stop' }, m.status !== 'live' ? cap(m.status) : m.rail === 'card' ? 'Pehra card ending ' + m.card.last4 : 'UPI AutoPay')), h('span', { class: 'sum' }, m.price ? rs(m.price) : 'Varies', h('small', {}, every(m.everyDays)))))) : null);
+    const on = v.mandates.filter(m => m.status !== 'cancelled');
+    return [h('header', { class: 'plain' }, h('h1', {}, 'AutoPays')), group('Subscriptions', on.filter(m => !m.essential)), group('Bills, loans and savings', on.filter(m => m.essential)), group('Cancelled', v.mandates.filter(m => m.status === 'cancelled'))];
+  }
+  function activity() {
+    const known = new Set(v.requests.map(r => r.id)), all = [...v.requests.filter(r => !['replaced', 'noticed', 'approved'].includes(r.status)).map(r => ({ t: r.steps[r.steps.length - 1].t, r })), ...v.ledger.filter(x => !known.has(x.requestId)).map(x => ({ t: x.t, x }))].sort((a, b) => b.t - a.t);
+    const list = all.filter(e => filter === 'all' || (filter === 'paid' ? (e.r ? e.r.status === 'paid' : e.x.amount < 0) : e.r && ['stopped', 'refused', 'unpaid'].includes(e.r.status)));
+    return [h('header', { class: 'plain' }, h('h1', {}, 'Activity'), h('div', { class: 'chips' }, [['all', 'All'], ['paid', 'Paid'], ['kept', 'Not paid']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(filter === k), onclick: () => { filter = k; draw(true); } }, t)))),
+      h('section', {}, list.length ? list.slice(0, 60).map(({ t, r, x }) => h(r ? 'button' : 'div', { class: 'row', type: r ? 'button' : null, onclick: r ? () => go({ kind: 'payment', id: r.id }) : null }, face(r ? r.shop : x.title), h('span', { class: 'grow' }, h('b', {}, r ? r.shop : x.title), h('small', { class: r ? 'tone-' + TONE[r.status] : '' }, (r ? LABEL[r.status] : x.amount > 0 ? 'Received' : 'Paid') + ', ' + near(t, v.t))), h('span', { class: 'sum' + (r && r.status !== 'paid' ? ' struck' : '') }, (x && x.amount > 0 ? '+' : '') + rs(r ? r.amount : Math.abs(x.amount))))) : h('p', { class: 'empty' }, 'Nothing here yet.'))];
+  }
+
+  // ---- Sheets that open over a screen
+  const head = title => h('header', { class: 'sheetTop' }, h('button', { type: 'button', class: 'round', 'aria-label': 'Close', onclick: () => go(null) }, icon('close')), h('h1', { id: 'sheetTitle' }, title));
+  const SHEETS = {
+    payment({ id }) {
+      const r = request(id); if (!r) return null; const m = mandate(r.mandateId), d = r.decision, c = lead(r);
+      const title = { stopped: 'Pehra stopped this payment', asking: 'Do you want to pay this?', paid: 'Paid', refused: 'You said no', unpaid: 'Not paid', failed: 'Not enough balance', approved: 'You said yes', noticed: 'Nothing unusual' }[r.status] || 'Replaced by a newer notice';
+      const when = r.status === 'paid' ? 'Paid on ' + day(r.paidT) + ', ' + hour(r.paidT) : r.arrived ? 'Tried on ' + day(r.steps.filter(s => /^Charge|merchant tried/.test(s.what)).pop().t) : 'Due ' + near(r.dueT, v.t) + ', ' + hour(r.dueT);
+      return [head(title), h('div', { class: 'hero ' + (TONE[r.status] || 'calm') }, h('p', {}, r.shop), h('p', { class: 'money' }, rs(r.amount)), h('p', {}, when)),
+        c && r.status !== 'paid' ? h('div', { class: 'why' }, d.checks.filter(x => x.level === (d.verdict === 'BLOCK' ? 'block' : 'ask')).slice(0, r.merchantId === m.merchantId ? 9 : 1).map((x, i) => h('p', { class: i ? '' : 'first' }, x.why))) : null, evidence(r, m),
+        r.canAnswer ? h('p', { class: 'hint' }, silence(r)) : null, h('div', { class: 'stack' }, answers(r, m)),
+        d ? h('details', {}, h('summary', {}, 'What Pehra checked'), h('ul', { class: 'checks' }, d.checks.map(x => h('li', { class: x.level }, h('i', { 'aria-label': { ok: 'Fine', ask: 'Unsure', block: 'Not allowed' }[x.level] }, { ok: '✓', ask: '?', block: '✕' }[x.level]), h('b', {}, x.name), h('span', {}, x.why))))) : null,
+        h('details', {}, h('summary', {}, 'What happened, step by step'), h('ol', { class: 'steps' }, r.steps.map(s => h('li', {}, h('time', {}, day(s.t) + ', ' + hour(s.t)), h('span', {}, s.what))))),
+        h('button', { type: 'button', class: 'row link', onclick: () => go({ kind: 'autopay', id: m.id }) }, face(m.merchant), h('span', { class: 'grow' }, h('b', {}, 'See this AutoPay'), h('small', {}, m.merchant)), icon('next', 20))];
+    },
+    autopay({ id }) {
+      const m = mandate(id), past = m.history.slice(-6), top = Math.max(1, ...past.map(x => x.amount)), live = m.status === 'live';
+      return [head(m.merchant), m.rail === 'card' ? h('div', { class: 'card' + (live ? '' : ' off') }, h('span', {}, 'Pehra card'), h('b', { class: 'num' }, '••••  ••••  ••••  ' + m.card.last4), h('span', {}, 'Works only for ' + m.merchant), h('span', {}, m.price ? 'Set to ' + rs(m.price) + ' ' + every(m.everyDays) : 'Price not stated')) : null,
+        h('dl', { class: 'pair' }, h('dt', {}, 'You agreed to'), h('dd', {}, m.price ? rs(m.price) + ' ' + every(m.everyDays) : m.kind === 'variable' ? 'The bill each month' : 'Price was not stated'), m.trial ? [h('dt', {}, 'Trial'), h('dd', {}, (m.trial.price ? rs(m.trial.price) : 'Free') + ' until ' + day(m.trial.ends))] : null, m.rail === 'card' && m.price ? null : [h('dt', {}, 'Your limit'), h('dd', {}, rs(m.cap))], h('dt', {}, 'Started'), h('dd', {}, day(m.since) + ' ' + date(m.since).getUTCFullYear()), h('dt', {}, 'Status'), h('dd', {}, live ? 'Active' : cap(m.status)), m.essential ? [h('dt', {}, 'Type'), h('dd', {}, 'Verified ' + m.kindName + ' biller')] : null),
+        m.offer ? h('blockquote', {}, h('p', {}, m.offer), h('footer', {}, 'The offer you saved')) : null,
+        past.length ? h('section', { class: 'inner' }, h('h2', {}, 'Past payments'), h('div', { class: 'bars', role: 'img', 'aria-label': past.map(x => day(x.t) + ' ' + rs(x.amount)).join(', ') }, past.map(x => h('div', {}, h('span', {}, rs(x.amount)), h('i', { style: 'height:' + Math.max(4, 70 * x.amount / top) + 'px' }), h('span', {}, day(x.t)))))) : null,
+        m.status === 'cancelled' ? btn('Message to send them', () => go({ kind: 'letter', id: m.id })) : h('div', { class: 'stack' }, live && !m.essential && months(m) >= 1 ? btn('I’m still using this', () => act('keep', { mandateId: m.id }, () => say({ title: 'Noted. ' + m.merchant + ' stays' })), 'main') : null, m.rail === 'card' && m.price ? null : btn('Change limit', () => go({ kind: 'limit', id: m.id, cap: String(m.cap) })), btn(live ? 'Pause' : 'Start again', () => withPin((live ? 'Pause ' : 'Restart ') + m.merchant, 'pause', { mandateId: m.id })), btn('Cancel this AutoPay', () => stopIt(m), 'danger'))];
+    },
+    limit(s) { const m = mandate(s.id); return [head('Change limit'), h('p', { class: 'hint' }, 'Nothing above this can be taken by ' + m.merchant + '.' + (m.price ? ' You agreed to ' + rs(m.price) + '.' : '')), h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); withPin('Set limit to ' + rs(Number(s.cap)), 'limit', { mandateId: m.id, cap: Number(s.cap) }, () => { sheet = { kind: 'autopay', id: m.id }; }); } }, field('Limit for each payment (₹)', s, 'cap', { type: 'number', min: 1, max: 1000000, required: true }), h('button', { class: 'btn main' }, 'Save limit'))]; },
+    check() {
+      const list = v.mandates.filter(m => m.status === 'live' && !m.essential), old = list.filter(m => v.t - m.confirmedT > 60 * DAY), rest = list.filter(m => !old.includes(m));
+      const line = m => h('div', { class: 'ask1' }, face(m.merchant), h('span', { class: 'grow' }, h('b', {}, m.merchant + (m.price ? ', ' + rs(m.price) : '')), h('small', {}, rs(m.history.reduce((a, x) => a + x.amount, 0)) + ' paid so far. ' + (months(m) >= 1 ? 'You last said yes ' + months(m) + (months(m) === 1 ? ' month ago' : ' months ago') : 'You said yes recently'))), h('div', { class: 'two' }, btn('Still using', () => act('keep', { mandateId: m.id })), btn('Cancel', () => stopIt(m), 'danger')));
+      return [head('Still using these?'), old.length ? old.map(line) : h('p', { class: 'hint' }, 'All done. You have confirmed every subscription recently.'), rest.length ? [h('h2', {}, 'Confirmed recently'), rest.map(line)] : null, h('p', { class: 'hint' }, 'Bills, loans, SIPs and insurance are never on this list.')];
+    },
+    letter({ id }) {
+      const m = mandate(id), text = 'To ' + m.merchant + ',\n\nPlease end my subscription from ' + day(m.cancelledT || v.t) + '. I have withdrawn my payment permission (reference ' + m.ref + '), so please do not charge me again.\n\nKindly confirm in writing.\n\n' + v.user.name, area = h('textarea', { rows: 10, readOnly: true, 'aria-label': 'Message to ' + m.merchant }); area.value = text;
+      return [head(m.merchant + ' is cancelled'), h('p', { class: 'hint' }, 'They can’t charge you any more. Stopping the payment may not end the contract, so send them this message too.'), area, btn('Copy message', e => { area.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { ok = false; } e.target.textContent = ok ? 'Copied' : 'Press and hold the text to copy it'; }, 'main'), btn('Done', () => go(null))];
+    },
+    add(s) { return s.step === 2 ? addTerms(s) : [head('Add a subscription'), h('p', { class: 'hint' }, 'Pick an offer, or paste the text from the app you are signing up to. Pehra notes the price so every later charge can be compared with it.'), OFFERS.map(([n, t]) => h('button', { type: 'button', class: 'offer', onclick: () => readIt({ kind: 'add', merchant: n, offer: t }) }, h('b', {}, n), h('span', {}, t))), h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); readIt(s); } }, h('h2', {}, 'Your own offer'), field('Who are you paying?', s, 'merchant', { maxLength: 40, required: true, autocomplete: 'off' }), field('Offer text', s, 'offer', { rows: 3, maxLength: 600, required: true }, 'textarea'), h('button', { class: 'btn main' }, 'Read this offer'))]; },
+  };
+  const OFFERS = [['Study Notes AI', 'Unlock all lessons for 3 days at ₹5, then ₹149 per month. AutoPay limit up to ₹15,000.'], ['Recipe Box', 'Start your 7-day free trial. Auto-renews. Mandate amount up to ₹5,000.'], ['Chess Club', '₹120 per month. Cancel anytime.']];
+  function field(label, s, key, { after, ...props }, tag) { const e = h(tag || 'input', { ...props, oninput: x => { s[key] = x.target.value; if (after) after(); } }); e.value = s[key] === null || s[key] === undefined ? '' : s[key]; return h('label', {}, label, e); }
+  async function readIt(s) { const out = await Host.do('read', { offer: s.offer }); if (out.error) return say({ title: out.error }); const t = out.result; sheet = { ...s, kind: 'add', step: 2, ...t, trial: t.trialPrice !== null, rail: 'upi' }; draw(true); }
+  function addTerms(s) {
+    const n = x => (x === '' || x === null || x === undefined ? null : Number(x)), warn = h('div', { class: 'stack' });
+    // Kept up to date while the person types
+    const tell = () => { const price = n(s.price); warn.replaceChildren(...[s.unread ? h('p', { class: 'alert ask line' }, 'Pehra can’t read this language yet. Please fill in the terms.') : !price ? h('p', { class: 'alert stop line' }, h('strong', {}, 'The offer doesn’t say what you will pay later'), h('span', {}, 'Pehra will ask you before the first full charge.')) : null,
+      s.asked ? h('p', { class: 'alert ask line' }, h('strong', {}, 'They ask for a limit of ' + rs(s.asked)), h('span', {}, !price ? 'That is a lot for a price they have not told you.' : s.rail === 'card' ? 'The card will open only for ' + rs(price) + '.' : 'Pehra will set it to ' + rs(price) + '.')) : null].filter(Boolean)); };
+    tell();
+    const pick = (k, t, sub) => h('button', { type: 'button', class: 'pick', 'aria-pressed': String(s.rail === k), onclick: () => { s.rail = k; draw(); } }, h('b', {}, t), h('small', {}, sub));
+    return [head('Check the terms'), h('blockquote', {}, h('p', {}, s.offer), h('footer', {}, s.merchant)), h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); const first = s.trial ? n(s.trialPrice) : n(s.price); withPin(first ? 'Pay ' + rs(first) + ' now and save' : 'Save this agreement', 'add', { merchant: s.merchant, offer: s.offer, price: n(s.price), trialPrice: s.trial ? n(s.trialPrice) || 0 : null, trialDays: s.trial ? n(s.trialDays) : null, everyDays: Number(s.everyDays), rail: s.rail, asked: s.asked }, out => { sheet = { kind: 'autopay', id: out.mandateId }; tab = 'autopays'; say({ title: 'Saved. Pehra will compare every charge with this' }); }); } },
+        h('label', { class: 'tick' }, h('input', { type: 'checkbox', checked: s.trial, onchange: e => { s.trial = e.target.checked; draw(); } }), 'It starts with a trial'),
+        s.trial ? h('div', { class: 'two' }, field('Trial price (₹)', s, 'trialPrice', { type: 'number', min: 0, max: 1000000 }), field('Days', s, 'trialDays', { type: 'number', min: 1, max: 365, required: true })) : null,
+        h('div', { class: 'two' }, field(s.trial ? 'Price after that (₹)' : 'Price (₹)', s, 'price', { type: 'number', min: 1, max: 1000000, required: !s.trial, after: tell }), h('label', {}, 'How often', h('select', { onchange: e => { s.everyDays = Number(e.target.value); } }, [[30, 'Every month'], [90, 'Every 3 months'], [365, 'Every year']].map(([d, t]) => h('option', { value: d, selected: d === Number(s.everyDays) }, t))))),
+        warn,
+        h('div', { class: 'two' }, pick('upi', 'UPI AutoPay', 'From your account'), pick('card', 'Pehra card', 'Works for this shop only')), h('button', { class: 'btn main' }, 'Save with PIN'))];
+  }
+  function pinPad() {
+    const press = k => { if (busy) return; if (k === 'x') pin.typed = pin.typed.slice(0, -1); else if (pin.typed.length < 4) pin.typed += k; pin.error = null; draw(); if (pin.typed.length === 4) pin.done(pin.typed); };
+    return h('div', { class: 'pin', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pinTitle', tabIndex: -1, onkeydown: e => { if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('x'); else if (e.key === 'Escape') { pin = null; draw(); } else return; e.preventDefault(); } },
+      h('button', { type: 'button', class: 'round', 'aria-label': 'Go back', onclick: () => { pin = null; draw(); } }, icon('back')), h('h1', { id: 'pinTitle' }, pin.title), h('p', {}, 'Enter your PIN'), h('div', { class: 'dots', role: 'img', 'aria-label': pin.typed.length + ' of 4 digits entered' }, [0, 1, 2, 3].map(i => h('i', { class: i < pin.typed.length ? 'on' : '' }))), h('p', { class: 'wrong', role: 'alert' }, pin.error || ''),
+      h('div', { class: 'keys' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'x'].map(k => (k === '' ? h('span') : h('button', { type: 'button', onclick: () => press(k), 'aria-label': k === 'x' ? 'Delete' : k }, k === 'x' ? icon('erase') : k)))));
+  }
+  const start = { name: '', pin: '' };
+  const welcome = () => h('div', { class: 'welcome' }, h('div', {}, h('p', { class: 'mark', lang: 'hi' }, 'पहरा'), h('h1', {}, 'Pehra checks every AutoPay before the money leaves'), h('p', {}, 'This is a demo with a made-up bank account. No real money moves.')),
+    h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); act('setup', start, () => { start.pin = ''; tab = 'home'; }); } }, field('Your name', start, 'name', { maxLength: 30, required: true, autocomplete: 'off' }), field('Choose a 4-digit PIN', start, 'pin', { type: 'password', inputMode: 'numeric', pattern: '[0-9]{4}', maxLength: 4, required: true, autocomplete: 'off', title: '4 digits' }), h('small', {}, 'Don’t use your real UPI PIN.'), h('button', { class: 'btn main' }, 'Start')));
+
+  function draw(fresh) {
+    const el = root(); if (!el || !v) return;
+    const old = el.querySelector('.scroll'), at = old && !fresh ? old.scrollTop : 0, open = fresh ? [] : opened(el), night = v.t % 24 < 6 || v.t % 24 >= 20;
+    late = false; el.className = 'phone' + (night ? ' night' : '');
+    const body = !v.user ? welcome() : sheet ? h('div', { class: 'sheet', 'data-tone': sheet.kind === 'payment' ? TONE[request(sheet.id).status] : null, role: 'dialog', 'aria-labelledby': 'sheetTitle' }, SHEETS[sheet.kind](sheet)) : h('div', { class: 'page' }, { home, autopays, activity }[tab]());
+    const item = (k, name, i) => h('button', { type: 'button', 'aria-current': tab === k && !sheet ? 'page' : null, onclick: () => { tab = k; go(null); } }, icon(i), name);
+    el.replaceChildren(h('div', { class: 'status' }, h('span', {}, hour(v.t)), h('span', {}, full(v.t))), online ? '' : h('p', { class: 'offline', role: 'alert' }, 'Not connected. Trying again…'), h('div', { class: 'scroll' }, body),
+      v.user && !sheet ? h('nav', { class: 'tabs', 'aria-label': 'Main' }, item('home', 'Home', 'home'), item('autopays', 'AutoPays', 'list'), h('button', { type: 'button', onclick: () => go({ kind: 'add', merchant: '', offer: '' }) }, icon('plus'), 'Add'), item('activity', 'Activity', 'clock')) : '',
+      pin ? pinPad() : '', h('div', { class: 'toastBox', role: 'status' }, toast ? h('button', { type: 'button', class: 'toast ' + (toast.tone || ''), onclick: () => { const id = toast.requestId; toast = null; if (id) { pin = null; go({ kind: 'payment', id }); } else draw(); } }, h('b', {}, toast.title), toast.body ? h('span', {}, toast.body) : null) : null));
+    reopen(el, open); el.querySelector('.scroll').scrollTop = at; if (pin) el.querySelector('.pin').focus({ preventScroll: true });
+  }
+  window.Phone = {
+    update(view) {
+      const first = v === null, reset = v && v.user && !view.user; v = view; if (reset) { sheet = pin = toast = null; tab = 'home'; lastNote = 0; }
+      if (sheet && ((sheet.kind === 'payment' && !request(sheet.id)) || (['autopay', 'limit', 'letter'].includes(sheet.kind) && !v.mandates.some(m => m.id === sheet.id)))) sheet = null;
+      const fresh = v.notes.filter(n => n.id > lastNote), n = fresh.filter(x => x.kind !== 'info').pop() || fresh[fresh.length - 1]; if (v.notes.length) lastNote = v.notes[v.notes.length - 1].id;
+      const typing = document.activeElement && root().contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+      if (n && !first && !typing) return say({ title: n.title, body: n.body, requestId: n.requestId, tone: { ask: 'ask', stop: 'stop', fail: 'ask' }[n.kind] });
+      if (typing && !reset) { late = true; return; } draw();
+    },
+    link(ok) { if (ok !== online) { online = ok; draw(); } },
+    open(kind, id) { pin = null; go({ kind, id }); },
+  };
+  document.addEventListener('focusout', () => setTimeout(() => { if (late && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) draw(); }, 300));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet && !pin && root().contains(document.activeElement)) go(null); });
+})();
+</script><script>
+// The other side: the clock, a merchant who can send notices and charges, and the messages between merchant and bank.
+(function () {
+  const { h, rs, day, hour, full, opened, reopen } = UI, METHODS = ['Method', 'Traps stopped or asked', 'Essential bills blocked', 'Genuine payments asked about'];
+  let v = null, tab = 'merchant', pickId = null, amount = '', stranger = false, last = null, year = null, busy = false; const form = { people: 500, seed: 4242, hard: true };
+  const root = () => document.getElementById('desk');
+  const btn = (t, f, c, off) => h('button', { type: 'button', class: 'btn ' + (c || ''), onclick: f, disabled: off }, t);
+  async function run(f) { if (busy) return; busy = true; try { await f(); } finally { busy = false; draw(); } }
+  const clock = go => run(async () => { const o = await Host.do('clock', { go }); if (o.error) last = { http: 422, body: o }; });
+  const send = kind => run(async () => { const m = v.mandates.find(x => x.id === pickId), body = { ref: m.ref, amount: Number(amount), ...(stranger ? { merchantId: 'quickrecharge' } : {}) }; last = { kind, sent: body, ...(await Host.merchant(kind, body)) }; });
+  const TONE = { PAID: 'ok', NOTED: 'ok', WAITING: 'ask', FAILED: 'ask', DECLINED: 'stop' }, SAY = { PAID: 'Paid', NOTED: 'Notice accepted', WAITING: 'Waiting for the customer', FAILED: 'Failed', DECLINED: 'Declined' };
+  const json = x => JSON.stringify(x, null, 2);
+
+  function merchant() {
+    if (!v.user) return h('p', { class: 'empty' }, 'Set up the phone first. Enter a name and a PIN there.');
+    const list = v.mandates, m = list.find(x => x.id === pickId) || list[0]; if (m.id !== pickId) { pickId = m.id; amount = String(m.price || 1200); }
+    const input = h('input', { type: 'number', min: 1, max: 1000000, oninput: e => { amount = e.target.value; } }); input.value = amount;
+    const quick = [...new Set([m.price || 1200, m.price ? Math.round(m.price * 1.25) : 1700, m.price ? Math.max(1999, m.price * 3) : 6500])];
+    return [h('p', { class: 'lead' }, 'Be the merchant. Pick a customer AutoPay, choose any amount and try to take it.'),
+      h('label', {}, 'Charge as', h('select', { onchange: e => { pickId = Number(e.target.value); amount = String(v.mandates.find(x => x.id === pickId).price || 1200); stranger = false; last = null; draw(); } }, list.map(x => h('option', { value: x.id, selected: x.id === pickId }, x.merchant + ' (' + (x.price ? rs(x.price) : 'varies') + (x.status === 'live' ? '' : ', ' + x.status) + ')')))),
+      m.rail === 'card' ? h('label', { class: 'tick' }, h('input', { type: 'checkbox', checked: stranger, onchange: e => { stranger = e.target.checked; draw(); } }), 'Pretend to be another shop that got this card number') : null,
+      h('div', { class: 'amount' }, h('label', {}, 'Amount (₹)', input), h('div', { class: 'chips' }, quick.map(n => h('button', { type: 'button', onclick: () => { amount = String(n); draw(); } }, rs(n))))),
+      h('div', { class: 'two' }, btn('Send 24-hour notice', () => send('notice'), 'main'), btn('Charge now', () => send('charge'))), h('p', { class: 'hint' }, 'An honest merchant sends a notice, waits a day, then charges.'),
+      last ? h('div', { class: 'answer ' + (last.body.status ? TONE[last.body.status] : 'stop') }, h('p', {}, 'The bank’s answer to ' + (last.kind ? 'the ' + last.kind : 'that')), h('strong', {}, last.body.status ? SAY[last.body.status] : 'Not accepted'), h('span', {}, last.body.message || last.body.error), h('code', {}, last.http + ' ' + (last.body.code || 'invalid'))) : null,
+      v.calls.length ? h('section', { class: 'latest' }, h('h2', {}, 'Latest messages to the bank'), calls(5)) : null];
+  }
+  const calls = n => h('div', { class: 'calls' }, v.calls.slice(-n).reverse().map(c => h('details', {}, h('summary', {}, h('span', {}, day(c.t) + ', ' + hour(c.t)), h('b', {}, (v.mandates.find(m => m.ref === c.body.ref) || {}).merchant || c.body.ref, ' ', rs(c.body.amount)), h('span', { class: 'tag ' + (TONE[c.answer.status] || '') }, SAY[c.answer.status])), h('pre', {}, c.call + '\n' + json(c.body)), h('pre', {}, json(c.answer)))));
+  const messages = () => [h('p', { class: 'lead' }, 'Every call a merchant makes and the bank’s reply. Another app can make the same calls' + (Host.local ? ' when the Pehra server is running.' : ' to this server.')),
+    v.calls.length ? calls(25) : h('p', { class: 'empty' }, 'No messages yet. Press “Next alert” and they appear here.')];
+  function test() {
+    const num = (label, k, max) => { const e = h('input', { type: 'number', min: 1, max, oninput: x => { form[k] = Number(x.target.value); } }); e.value = form[k]; return h('label', {}, label, e); };
+    const go = () => { const people = Math.min(2000, Math.max(10, Math.floor(form.people) || 500)), seed = Math.min(1e9, Math.max(1, Math.floor(form.seed) || 1)); Object.assign(form, { people, seed }); const ev = Simulator.simulate(seed, people, form.hard); year = { n: ev.length, res: Score.score(ev) }; draw(); };
+    const cell = (a, b) => { const p = Math.round(1000 * a / b) / 10; return h('td', {}, p + '%', h('div', { class: 'meter' }, h('i', { style: 'width:' + p + '%' }))); }, p = year && year.res.Pehra, n = x => x.toLocaleString('en-IN');
+    return [h('p', { class: 'lead' }, 'The same checks on a made-up year for many people. We wrote the traps ourselves, and Pehra has no rule for some of them, so real life may be harder.'),
+      h('div', { class: 'three' }, num('People', 'people', 2000), num('Year number', 'seed', 1e9), h('label', {}, 'Difficulty', h('select', { onchange: e => { form.hard = e.target.value === 'hard'; } }, h('option', { value: 'hard', selected: form.hard }, 'Harder'), h('option', { value: '', selected: !form.hard }, 'Normal')))), btn('Run the year', go, 'main'),
+      year ? [h('div', { class: 'wide' }, h('table', {}, h('thead', {}, h('tr', {}, METHODS.map(t => h('th', {}, t)))), h('tbody', {}, Object.entries(year.res).map(([k, s]) => h('tr', { class: k === 'Pehra' ? 'us' : '' }, h('td', {}, k), cell(s.caught, s.traps), cell(s.billsBlocked, s.bills), cell(s.billsAsked + s.subsAsked, s.bills + s.subs)))))),
+        h('p', {}, n(year.n) + ' payments. Pehra stopped or asked about ' + n(p.caught) + ' of ' + n(p.traps) + ' traps and blocked ' + n(p.billsBlocked) + ' of ' + n(p.bills) + ' essential bills.'), Object.keys(p.missed).length ? h('p', { class: 'hint' }, 'Missed: ' + Object.entries(p.missed).map(([k, x]) => x + ' × ' + k.replace(' (no rule)', '')).join(', ') + '.') : null] : null];
+  }
+  function draw() {
+    if (!v || !root()) return; const at = root().querySelector('.deskBody'), top = at ? at.scrollTop : 0, open = opened(root());
+    const t = (k, name) => h('button', { type: 'button', 'aria-pressed': String(tab === k), onclick: () => { tab = k; draw(); } }, name), off = !v.user;
+    root().replaceChildren(h('header', { class: 'clock' }, h('div', {}, h('p', { class: 'time' }, hour(v.t)), h('p', {}, full(v.t))), h('div', { class: 'go' }, btn('Next alert', () => clock('alert'), 'amber', off), btn('Next event', () => clock('event'), 'ghost', off), btn('1 day', () => clock('day'), 'ghost', off), btn('1 hour', () => clock('hour'), 'ghost', off)), h('p', { class: 'nextUp' }, off ? 'Time starts when the phone is set up.' : v.next ? 'Next: ' + v.next.label + ', ' + day(v.next.t) + ' at ' + hour(v.next.t) : '')),
+      h('nav', { class: 'deskTabs', 'aria-label': 'Desk' }, t('merchant', 'Merchant'), t('messages', 'Bank messages'), t('test', 'One-year test')), h('div', { class: 'deskBody' }, { merchant, messages, test }[tab]()),
+      h('footer', {}, h('span', {}, 'Simulated money and merchants. No bank is connected.'), h('button', { type: 'button', onclick: () => { if (confirm('Start again? This clears the account, the AutoPays and the PIN.')) run(async () => { last = null; pickId = null; await Host.do('reset'); }); } }, 'Start again')));
+    reopen(root(), open); root().querySelector('.deskBody').scrollTop = top;
+  }
+  window.Desk = { update(view) { v = view; const a = document.activeElement; if (a && root().contains(a) && /INPUT|SELECT/.test(a.tagName) && !busy) return; draw(); }, tab(k) { tab = k; draw(); } };
+})();
+</script>
+<script>
+  // #phone shows only the phone, #desk only the desk. Otherwise both, side by side.
+  (function () {
+    const show = k => { document.body.dataset.show = k; document.querySelectorAll('#switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.to === k))); };
+    const from = () => { const k = location.hash.slice(1); document.body.classList.toggle('only', k === 'phone' || k === 'desk'); show(k === 'desk' ? 'desk' : 'phone'); };
+    document.getElementById('switch').onclick = e => { if (e.target.dataset.to) show(e.target.dataset.to); };
+    addEventListener('hashchange', from); from();
+    Host.start(v => { Phone.update(v); Desk.update(v); }, Phone.link);
+  })();
+</script>
+</body>
+</html>

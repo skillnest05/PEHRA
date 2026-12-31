@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101B3B">
+<title>Pehra</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500..800&family=Hanken+Grotesk:wght@400..700&family=Mukta:wght@700&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav id="switch" aria-label="Screens"><button type="button" data-to="phone" aria-pressed="true">Phone</button><button type="button" data-to="desk" aria-pressed="false">Merchant desk</button></nav>
+<div id="stage"><main id="phone" class="phone"></main><section id="desk" aria-label="Merchant and bank desk"></section></div>
+<script src="/engine.js"></script><script src="/terms.js"></script><script src="/bank.js"></script><script src="/simulator.js"></script><script src="/score.js"></script>
+<script src="/host.js"></script><script src="/ui.js"></script><script src="/phone.js"></script><script src="/desk.js"></script>
+<script>
+  // #phone shows only the phone, #desk only the desk. Otherwise both, side by side.
+  (function () {
+    const show = k => { document.body.dataset.show = k; document.querySelectorAll('#switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.to === k))); };
+    const from = () => { const k = location.hash.slice(1); document.body.classList.toggle('only', k === 'phone' || k === 'desk'); show(k === 'desk' ? 'desk' : 'phone'); };
+    document.getElementById('switch').onclick = e => { if (e.target.dataset.to) show(e.target.dataset.to); };
+    addEventListener('hashchange', from); from();
+    Host.start(v => { Phone.update(v); Desk.update(v); }, Phone.link);
+  })();
+</script>
+</body>
+</html>

@@ -8,7 +8,9 @@ This is a working demo bank with a guard on every AutoPay. The customer has a ph
 
 ## Open it
 
-**Quickest:** download `pehra-prototype.html` and open it in any browser. Nothing to install. The same bank runs inside the page and saves in that browser. Fonts come from Google Fonts; without internet a basic font is used.
+**Online:** https://pehra-omega.vercel.app. Each visitor gets their own demo bank, saved only in their browser.
+
+**As a file:** download `pehra-prototype.html` and open it in any browser. Nothing to install. The same bank runs inside the page and saves in that browser. Fonts come from Google Fonts; without internet a basic font is used.
 
 **With the server:** needs Node 22.5 or newer, and no other packages. Double-click `start-pehra.bat`, or run `node server.js` and open http://localhost:4100. Everything is saved in `pehra.db`.
 
@@ -24,6 +26,8 @@ This is a working demo bank with a guard on every AutoPay. The customer has a ph
 6. **Bank messages** shows each call and reply. **One-year test** runs the checks on 500 made-up people.
 
 ## Calls another app can make
+
+These need the server running on your computer. The online version has no server.
 
     POST /api/v1/notices   { "ref": "AP102", "amount": 799 }
     POST /api/v1/charges   { "ref": "AP102", "amount": 799 }
@@ -49,3 +53,4 @@ The first held-out result is in `tests/heldout-version-2.txt`. After it, the rea
 | `web/` | `phone.js` is the customer's app, `desk.js` the merchant's screen |
 | `tests/` | Tests, the one-year simulator and the comparison with simpler methods |
 | `build.js` | `node build.js` rebuilds `pehra-prototype.html` after a change |
+| `vercel.json` | Tells Vercel to build and serve the single page |

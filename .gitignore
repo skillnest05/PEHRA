@@ -2,3 +2,5 @@ node_modules/
 pehra.db*
 *.log
 .env
+public/
+.vercel/
